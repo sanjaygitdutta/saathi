@@ -1,0 +1,71 @@
+{
+  "packageId": "in.saathi.safetynav",
+  "host": "saathiai.in",
+  "name": "Saathi AI: Women Safety & SOS",
+  "launcherName": "Saathi AI",
+  "display": "standalone",
+  "themeColor": "#090713",
+  "themeColorDark": "#090713",
+  "navigationColor": "#090713",
+  "navigationColorDark": "#090713",
+  "navigationDividerColor": "#120D22",
+  "navigationDividerColorDark": "#120D22",
+  "backgroundColor": "#090713",
+  "enableNotifications": true,
+  "startUrl": "/",
+  "iconUrl": "https://saathiai.in/icon-512.png",
+  "maskableIconUrl": "https://saathiai.in/icon-512.png",
+  "splashScreenFadeOutDuration": 250,
+  "signingKey": {
+    "path": "./saathi-release-key.keystore",
+    "alias": "saathi-release"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [
+    {
+      "name": "Emergency SOS 112",
+      "shortName": "SOS 112",
+      "url": "https://saathiai.in/?action=sos",
+      "chosenIconUrl": "https://saathiai.in/icon-192.png"
+    },
+    {
+      "name": "Saathi AI Voice Call",
+      "shortName": "Saathi AI",
+      "url": "https://saathiai.in/?action=call",
+      "chosenIconUrl": "https://saathiai.in/icon-192.png"
+    },
+    {
+      "name": "Safe Route Map",
+      "shortName": "Safe Map",
+      "url": "https://saathiai.in/?view=map",
+      "chosenIconUrl": "https://saathiai.in/icon-192.png"
+    },
+    {
+      "name": "Fake Call (Didi)",
+      "shortName": "Fake Call",
+      "url": "https://saathiai.in/?action=fakecall",
+      "chosenIconUrl": "https://saathiai.in/icon-192.png"
+    }
+  ],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://saathiai.in/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {
+    "locationDelegation": {
+      "enabled": true
+    },
+    "playBilling": {
+      "enabled": false
+    }
+  },
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://saathiai.in/",
+  "minSdkVersion": 23,
+  "orientation": "portrait"
+}

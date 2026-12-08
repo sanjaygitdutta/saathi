@@ -1,0 +1,71 @@
+name: Build & Release Saathi AI Android APK / AAB
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Setup JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: Build Saathi AI web bundle & sync Capacitor Android
+        working-directory: frontend
+        env:
+          VITE_API_BASE_URL: ${{ secrets.VITE_API_BASE_URL || '' }}
+        run: |
+          npm ci
+          npm run build
+          npx cap sync android
+
+      - name: Build installable Android APK & Play Store AAB
+        working-directory: frontend/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug bundleRelease
+
+      - name: Prepare release artifacts
+        run: |
+          mkdir -p release-files
+          cp frontend/android/app/build/outputs/apk/debug/app-debug.apk release-files/Saathi-AI-android-test.apk
+          cp frontend/android/app/build/outputs/bundle/release/app-release.aab release-files/Saathi-AI-playstore.aab
+
+      - name: Upload Build Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: saathi-ai-android-builds
+          path: release-files/*
+
+      - name: Publish GitHub Release with Downloadable APK & AAB
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'v1.0.0-apk' }}
+          name: Saathi AI Android App (${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'v1.0.0-apk' }})
+          body: |
+            ## Saathi AI — Women's Night Safety & SOS (Android)
+            - **Download & test on Android phone:** `Saathi-AI-android-test.apk`
+            - **Google Play Store bundle:** `Saathi-AI-playstore.aab`
+          files: |
+            release-files/Saathi-AI-android-test.apk
+            release-files/Saathi-AI-playstore.aab

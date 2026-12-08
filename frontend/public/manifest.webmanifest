@@ -1,0 +1,60 @@
+{
+  "id": "in.saathi.safetynav",
+  "name": "Saathi AI: Women Night Safety & SOS",
+  "short_name": "Saathi AI",
+  "description": "Walk fearless across India with Saathi AI: safety-scored well-lit walking routes, street-lighting & hazard maps, verified 24x7 Police Pink Booths & Hospitals, live AI voice companion in English/Hinglish/Hindi, realistic fake call, live family tracking & 1-tap SOS 112.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#090713",
+  "theme_color": "#090713",
+  "orientation": "portrait-primary",
+  "lang": "en-IN",
+  "categories": ["navigation", "lifestyle", "utilities"],
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/saathi-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Emergency SOS 112",
+      "short_name": "SOS 112",
+      "description": "Open Indian Emergency Helplines, Siren & Live GPS Share",
+      "url": "/?action=sos"
+    },
+    {
+      "name": "Saathi AI Voice Call",
+      "short_name": "Saathi AI",
+      "description": "Start a live call with Saathi AI safety companion",
+      "url": "/?action=call"
+    },
+    {
+      "name": "Safe Route Map",
+      "short_name": "Safe Map",
+      "description": "Find the safest well-lit walking path right now",
+      "url": "/?view=map"
+    },
+    {
+      "name": "Fake Call (Didi)",
+      "short_name": "Fake Call",
+      "description": "Trigger an immediate realistic incoming call from Didi",
+      "url": "/?action=fakecall"
+    }
+  ]
+}
