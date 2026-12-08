@@ -29,3 +29,4 @@ android-twa/build/
 android-twa/*.apk
 android-twa/*.aab
 android-twa/*.idsig
+releases/
