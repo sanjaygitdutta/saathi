@@ -9,7 +9,8 @@ export function useVoiceAlerts() {
   const lastSpokenRef = useRef<string>('');
 
   const cycleLanguage = useCallback(() => {
-    setLanguage((prev) => (prev === 'en' ? 'hinglish' : prev === 'hinglish' ? 'hi' : 'en'));
+    const order: VoiceLang[] = ['en', 'es', 'fr', 'hinglish', 'hi'];
+    setLanguage((prev) => order[(order.indexOf(prev) + 1) % order.length]);
   }, []);
 
   const speak = useCallback(
@@ -26,7 +27,16 @@ export function useVoiceAlerts() {
       try {
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = language === 'hi' ? 'hi-IN' : 'en-IN';
+        utter.lang =
+          language === 'hi'
+            ? 'hi-IN'
+            : language === 'hinglish'
+              ? 'en-IN'
+              : language === 'es'
+                ? 'es-ES'
+                : language === 'fr'
+                  ? 'fr-FR'
+                  : 'en-US';
         utter.rate = 0.97;
         utter.pitch = 1.02;
 
@@ -35,8 +45,14 @@ export function useVoiceAlerts() {
           language === 'hi'
             ? voices.find((v) => v.lang.toLowerCase().includes('hi-in')) ||
               voices.find((v) => v.lang.toLowerCase().includes('en-in'))
-            : voices.find((v) => v.lang.toLowerCase().includes('en-in')) ||
-              voices.find((v) => v.lang.toLowerCase().startsWith('en'));
+            : language === 'es'
+              ? voices.find((v) => v.lang.toLowerCase().startsWith('es'))
+              : language === 'fr'
+                ? voices.find((v) => v.lang.toLowerCase().startsWith('fr'))
+                : language === 'hinglish'
+                  ? voices.find((v) => v.lang.toLowerCase().includes('en-in')) ||
+                    voices.find((v) => v.lang.toLowerCase().startsWith('en'))
+                  : voices.find((v) => v.lang.toLowerCase().startsWith('en'));
         if (preferred) utter.voice = preferred;
 
         utter.onstart = () => setIsSpeaking(true);

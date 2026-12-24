@@ -27,7 +27,7 @@ from .database import (
     update_checkin_status,
     update_live_trip,
 )
-from .geocoding import search_places_india
+from .geocoding import search_places_worldwide
 from .models import (
     CheckInCreateRequest,
     CheckInRecord,
@@ -63,9 +63,9 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(
-    title="Saathi — India Night-Time Safety Navigation API",
-    description="Safety-aware pedestrian routing, OSM lighting intelligence, risk heatmaps, verified Indian safe havens, live family trip tracking, community reporting, smart check-ins, and AI safety companion.",
-    version="1.3.0",
+    title="Saathi AI — Worldwide Women's Night Safety Navigation API",
+    description="Global safety-aware pedestrian routing, live OpenStreetMap lighting intelligence, risk heatmaps, 24x7 verified safe havens, live family trip tracking, community reporting, smart check-ins, and 5-language AI safety companion.",
+    version="2.0.0",
     docs_url=None if IS_PRODUCTION else "/docs",
     redoc_url=None if IS_PRODUCTION else "/redoc",
     openapi_url=None if IS_PRODUCTION else "/openapi.json",
@@ -89,14 +89,15 @@ def health_check():
     inc_counts, haven_counts = get_city_counts()
     return {
         "status": "ok",
-        "app": "Saathi",
-        "version": "1.3.0",
+        "app": "Saathi AI",
+        "version": "2.0.0",
+        "coverage": "worldwide",
         "cities_supported": len(CITIES),
         "total_incidents": sum(inc_counts.values()),
         "total_safe_havens": sum(haven_counts.values()),
         "ai_provider": "gemini" if GEMINI_API_KEY else "saathi_local",
         "routing_engine": "osm_routed_foot",
-        "geocoder": "photon+nominatim",
+        "geocoder": "photon+nominatim_global",
     }
 
 
@@ -117,12 +118,14 @@ def list_cities():
 
 
 @app.get("/api/geocode", response_model=list[GeocodeResult])
-async def geocode_india(
+async def geocode_worldwide(
     q: str = Query("", max_length=120),
     city_id: Optional[str] = Query(None, max_length=32),
+    lat: Optional[float] = Query(None, ge=-90.0, le=90.0),
+    lng: Optional[float] = Query(None, ge=-180.0, le=180.0),
     limit: int = Query(7, ge=1, le=15),
 ):
-    results = await search_places_india(q, city_id=city_id, limit=limit)
+    results = await search_places_worldwide(q, city_id=city_id, bias_lat=lat, bias_lng=lng, limit=limit)
     return [GeocodeResult(**r) for r in results]
 
 
@@ -139,10 +142,10 @@ async def plan_safe_routes(payload: RouteRequest):
 @app.get("/api/incidents", response_model=list[IncidentRecord])
 def list_incidents(
     city_id: Optional[str] = Query(None, max_length=32),
-    min_lat: Optional[float] = Query(None, ge=6.0, le=38.0),
-    max_lat: Optional[float] = Query(None, ge=6.0, le=38.0),
-    min_lng: Optional[float] = Query(None, ge=68.0, le=98.0),
-    max_lng: Optional[float] = Query(None, ge=68.0, le=98.0),
+    min_lat: Optional[float] = Query(None, ge=-90.0, le=90.0),
+    max_lat: Optional[float] = Query(None, ge=-90.0, le=90.0),
+    min_lng: Optional[float] = Query(None, ge=-180.0, le=180.0),
+    max_lng: Optional[float] = Query(None, ge=-180.0, le=180.0),
     limit: int = Query(320, ge=10, le=600),
 ):
     if None not in (min_lat, max_lat, min_lng, max_lng):
@@ -188,8 +191,8 @@ def mark_incident_resolved(incident_id: int, request: Request, resolved: bool = 
 @app.get("/api/safe-havens", response_model=list[SafeHaven])
 async def list_safe_havens(
     city_id: Optional[str] = Query(None, max_length=32),
-    lat: Optional[float] = Query(None, ge=6.0, le=38.0),
-    lng: Optional[float] = Query(None, ge=68.0, le=98.0),
+    lat: Optional[float] = Query(None, ge=-90.0, le=90.0),
+    lng: Optional[float] = Query(None, ge=-180.0, le=180.0),
     radius_km: float = Query(3.5, ge=0.5, le=15.0),
 ):
     if lat is not None and lng is not None:

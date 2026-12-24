@@ -131,21 +131,21 @@ export const WalkCompanionTab: React.FC<WalkCompanionTabProps> = ({
           </button>
         </div>
 
-        {/* 3-Way Voice Language Selector */}
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1">
-            {(['en', 'hinglish', 'hi'] as VoiceLang[]).map((l) => (
+        {/* 5-Language Global Voice Selector */}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1">
+            {(['en', 'es', 'fr', 'hinglish', 'hi'] as VoiceLang[]).map((l) => (
               <button
                 key={l}
                 type="button"
                 onClick={() => onChangeLanguage(l)}
-                className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
+                className={`rounded-lg px-2 py-1 text-[10px] font-bold transition cursor-pointer ${
                   language === l
                     ? 'bg-teal-500 text-slate-950'
                     : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
                 }`}
               >
-                {l === 'en' ? 'English' : l === 'hinglish' ? 'Hinglish' : 'हिन्दी'}
+                {l === 'en' ? 'EN' : l === 'es' ? 'ES' : l === 'fr' ? 'FR' : l === 'hinglish' ? 'Hinglish' : 'हिन्दी'}
               </button>
             ))}
           </div>

@@ -214,7 +214,7 @@ export const LiveTrackerView: React.FC<LiveTrackerViewProps> = ({ tripId, onExit
             </span>
           </div>
           <div className="text-[11px] text-purple-200/75 truncate">
-            Free safe routes, AI call &amp; SOS 112 for women in India
+            Free safe routes, AI call &amp; SOS for women worldwide
           </div>
         </div>
         <button

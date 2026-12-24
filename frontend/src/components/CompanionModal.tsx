@@ -33,6 +33,7 @@ interface CompanionModalProps {
   etaMinutes?: number;
   nearestHaven: SafeHaven | null;
   upcomingAlert?: string;
+  emergencyNumber?: string;
   onRerouteToHaven: (haven: SafeHaven) => void;
   onOpenSos: () => void;
 }
@@ -69,6 +70,18 @@ const QUICK_PROMPTS: Record<VoiceLang, string[]> = {
     'सबसे पास पुलिस बूथ या सुरक्षित जगह कहाँ है?',
     'जब तक मैं घर न पहुँचूँ फोन पर रहो',
   ],
+  es: [
+    'Alguien camina detrás de mí',
+    'Finge que me estás esperando afuera',
+    '¿Dónde está el lugar seguro más cercano?',
+    'Quédate en la línea hasta que llegue a casa',
+  ],
+  fr: [
+    "Quelqu'un marche derrière moi",
+    "Fais semblant de m'attendre juste dehors",
+    'Où est le lieu sûr le plus proche ?',
+    "Reste en ligne jusqu'à ce que je rentre",
+  ],
 };
 
 function getOpeningLine(persona: CompanionPersona, lang: VoiceLang): string {
@@ -79,6 +92,12 @@ function getOpeningLine(persona: CompanionPersona, lang: VoiceLang): string {
     if (lang === 'hinglish') {
       return 'Haan hello! Main bas main gate ke bahar hi khada hoon car lekar. Kitni der lagegi? Seedha main road se aaja, phone mat kaatna!';
     }
+    if (lang === 'es') {
+      return '¡Hola! Ya llegué afuera en la avenida principal, aquí te estamos esperando. Sigue por la calle bien iluminada y quédate en la llamada conmigo.';
+    }
+    if (lang === 'fr') {
+      return "Coucou ! Je viens d'arriver devant la rue principale, on t'attend ici. Reste sur l'avenue éclairée et ne raccroche pas.";
+    }
     return "Hey! Just pulled up outside the main crossing, we're waiting right here for you. Keep walking along the main lit road and stay on the call with me.";
   }
   if (lang === 'hi') {
@@ -87,7 +106,13 @@ function getOpeningLine(persona: CompanionPersona, lang: VoiceLang): string {
   if (lang === 'hinglish') {
     return 'Hey! Main Saathi bol rahi hoon. Main poore raste live call par hoon — aaram se chalo, aur kuch bhi uncomfortable lage toh turant bolo.';
   }
-  return "Hey! It's Saathi, your safety companion. I'm right here on the call for your entire walk — keep a steady pace and tell me immediately if anything feels off.";
+  if (lang === 'es') {
+    return '¡Hola! Soy Saathi AI, tu compañera de seguridad. Estoy en línea contigo durante todo tu camino — camina tranquila y avísame si algo se siente inseguro.';
+  }
+  if (lang === 'fr') {
+    return "Salut ! Je suis Saathi AI, ta compagne de sécurité. Je reste en ligne avec toi tout le trajet — marche sereinement et dis-moi tout de suite si quelque chose te met mal à l'aise.";
+  }
+  return "Hey! It's Saathi AI, your safety companion. I'm right here on the call for your entire walk — keep a steady pace and tell me immediately if anything feels off.";
 }
 
 export const CompanionModal: React.FC<CompanionModalProps> = ({
@@ -108,6 +133,7 @@ export const CompanionModal: React.FC<CompanionModalProps> = ({
   etaMinutes,
   nearestHaven,
   upcomingAlert,
+  emergencyNumber = '112',
   onRerouteToHaven,
   onOpenSos,
 }) => {
@@ -199,6 +225,7 @@ export const CompanionModal: React.FC<CompanionModalProps> = ({
         message: trimmed,
         language,
         persona,
+        emergency_number: emergencyNumber,
         user_lat: userPos?.lat,
         user_lng: userPos?.lng,
         route_safety_score: routeSafetyScore,
@@ -217,10 +244,14 @@ export const CompanionModal: React.FC<CompanionModalProps> = ({
     } catch {
       const fallback =
         language === 'hi'
-          ? 'मैं लाइन पर हूँ, घबराइए मत। मुख्य रोशनी वाली सड़क पर चलें और ज़रूरत हो तो SOS 112 दबाएं।'
+          ? `मैं लाइन पर हूँ, घबराइए मत। मुख्य रोशनी वाली सड़क पर चलें और ज़रूरत हो तो SOS ${emergencyNumber} दबाएं।`
           : language === 'hinglish'
-            ? 'Main line par hoon, ghabrao mat. Roshni wali main road par chalo aur zaroorat ho toh SOS 112 dabao.'
-            : "I'm still on the line with you. Stay on the lit main street and tap SOS 112 anytime if you need immediate help.";
+            ? `Main line par hoon, ghabrao mat. Roshni wali main road par chalo aur zaroorat ho toh SOS ${emergencyNumber} dabao.`
+            : language === 'es'
+              ? `Sigo en la línea contigo. Mantente en la calle iluminada y toca SOS ${emergencyNumber} si necesitas ayuda inmediata.`
+              : language === 'fr'
+                ? `Je reste en ligne avec toi. Reste sur la rue éclairée et appuie sur SOS ${emergencyNumber} si tu as besoin d'aide.`
+                : `I'm still on the line with you. Stay on the lit main street and tap SOS ${emergencyNumber} anytime if you need immediate help.`;
       setMessages((prev) => [...prev, { role: 'assistant', content: fallback }]);
       if (autoSpeak) speak(fallback, true, 'system');
     } finally {
@@ -248,7 +279,16 @@ export const CompanionModal: React.FC<CompanionModalProps> = ({
     try {
       setMicHint(null);
       const rec = new SpeechRec();
-      rec.lang = language === 'hi' ? 'hi-IN' : 'en-IN';
+      rec.lang =
+        language === 'hi'
+          ? 'hi-IN'
+          : language === 'hinglish'
+            ? 'en-IN'
+            : language === 'es'
+              ? 'es-ES'
+              : language === 'fr'
+                ? 'fr-FR'
+                : 'en-US';
       rec.interimResults = false;
       rec.maxAlternatives = 1;
       rec.onstart = () => setListening(true);
@@ -323,8 +363,8 @@ export const CompanionModal: React.FC<CompanionModalProps> = ({
 
           {/* Language & Persona Pills */}
           <div className="flex flex-wrap items-center justify-between gap-1.5">
-            <div className="flex items-center gap-1">
-              {(['en', 'hinglish', 'hi'] as VoiceLang[]).map((l) => (
+            <div className="flex flex-wrap items-center gap-1">
+              {(['en', 'es', 'fr', 'hinglish', 'hi'] as VoiceLang[]).map((l) => (
                 <button
                   key={l}
                   type="button"
@@ -335,7 +375,7 @@ export const CompanionModal: React.FC<CompanionModalProps> = ({
                       : 'bg-slate-800/90 text-slate-300 hover:bg-slate-700'
                   }`}
                 >
-                  {l === 'en' ? 'English' : l === 'hinglish' ? 'Hinglish' : 'हिन्दी'}
+                  {l === 'en' ? 'EN' : l === 'es' ? 'ES' : l === 'fr' ? 'FR' : l === 'hinglish' ? 'Hinglish' : 'हिन्दी'}
                 </button>
               ))}
             </div>
@@ -414,7 +454,7 @@ export const CompanionModal: React.FC<CompanionModalProps> = ({
                   className="mt-1.5 flex items-center gap-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 px-3 py-1.5 text-[11px] font-bold text-white cursor-pointer"
                 >
                   <ShieldAlert className="h-3.5 w-3.5" />
-                  Open Emergency SOS (112 / 1091)
+                  Open Emergency SOS ({emergencyNumber})
                 </button>
               )}
             </div>

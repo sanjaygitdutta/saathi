@@ -83,7 +83,7 @@ export const TopBar: React.FC<TopBarProps> = ({
               </span>
               <span className="hidden sm:inline text-[11px] font-semibold text-pink-300">साथी</span>
             </div>
-            <div className="text-[10px] text-slate-400 hidden sm:block">AI Night Safety Navigation · India</div>
+            <div className="text-[10px] text-slate-400 hidden sm:block">Global Night Safety Navigation</div>
           </div>
         </div>
 

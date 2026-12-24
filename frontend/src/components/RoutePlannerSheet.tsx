@@ -249,10 +249,10 @@ export const RoutePlannerSheet: React.FC<RoutePlannerSheetProps> = ({
       (pos) => {
         const lat = pos.coords.latitude;
         const lng = pos.coords.longitude;
-        if (lat >= 6 && lat <= 38 && lng >= 68 && lng <= 98) {
+        if (lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
           onSetOrigin({ lat, lng }, 'My Current GPS Location');
         } else if (city) {
-          onSetOrigin(city.center, `${city.name} Center (GPS outside India)`);
+          onSetOrigin(city.center, `${city.name} Center`);
         }
       },
       () => {

@@ -11,6 +11,11 @@ import {
   X,
 } from 'lucide-react';
 import { sanitizeTel } from '../api/client';
+import {
+  EMERGENCY_COUNTRY_LIST,
+  formatWhatsAppNumber,
+  getEmergencyProfile,
+} from '../data/emergencyDirectory';
 import type { CityInfo, LatLng, SafeHaven, TrustedContact } from '../types';
 
 interface SosModalProps {
@@ -21,14 +26,6 @@ interface SosModalProps {
   nearestHaven: SafeHaven | null;
   onTriggerFakeCall: () => void;
 }
-
-const INDIA_HELPLINES = [
-  { number: '112', label: 'National Emergency', sub: 'Police · Fire · Medical (All India)', accent: 'bg-rose-600 hover:bg-rose-500' },
-  { number: '1091', label: 'Women Helpline', sub: 'Dedicated Women Police PCR', accent: 'bg-pink-600 hover:bg-pink-500' },
-  { number: '181', label: 'Women Distress', sub: '24×7 Support & Rescue', accent: 'bg-purple-600 hover:bg-purple-500' },
-  { number: '100', label: 'Police Control', sub: 'Direct City Police Room', accent: 'bg-blue-600 hover:bg-blue-500' },
-  { number: '108', label: 'Ambulance', sub: 'Emergency Medical Service', accent: 'bg-emerald-600 hover:bg-emerald-500' },
-];
 
 const CONTACTS_KEY = 'saathi_trusted_contacts_v1';
 
@@ -42,6 +39,7 @@ export const SosModal: React.FC<SosModalProps> = ({
 }) => {
   const [sirenOn, setSirenOn] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [countryOverride, setCountryOverride] = useState<string>(city?.country_code || 'GLOBAL');
   const [contacts, setContacts] = useState<TrustedContact[]>(() => {
     try {
       const saved = localStorage.getItem(CONTACTS_KEY);
@@ -68,6 +66,7 @@ export const SosModal: React.FC<SosModalProps> = ({
 
   useEffect(() => {
     if (open) {
+      setCountryOverride(city?.country_code || 'GLOBAL');
       try {
         const saved = localStorage.getItem(CONTACTS_KEY);
         if (saved) setContacts(JSON.parse(saved));
@@ -76,7 +75,7 @@ export const SosModal: React.FC<SosModalProps> = ({
       stopSiren();
     }
     return () => stopSiren();
-  }, [open]);
+  }, [open, city?.country_code]);
 
   if (!open) return null;
 
@@ -115,11 +114,12 @@ export const SosModal: React.FC<SosModalProps> = ({
     }
   };
 
-  const lat = currentPos?.lat ?? city?.center.lat ?? 28.6139;
-  const lng = currentPos?.lng ?? city?.center.lng ?? 77.209;
+  const emergencyProfile = getEmergencyProfile(countryOverride);
+  const lat = currentPos?.lat ?? city?.center.lat ?? 40.742;
+  const lng = currentPos?.lng ?? city?.center.lng ?? -73.991;
   const mapsUrl = `https://maps.google.com/?q=${lat.toFixed(6)},${lng.toFixed(6)}`;
   const havenBit = nearestHaven ? ` Nearest safe haven: ${nearestHaven.name}.` : '';
-  const sosText = `SOS! I feel unsafe walking right now in ${city?.name ?? 'India'}. My live location: ${mapsUrl}${havenBit} Sent via Saathi AI Safety App.`;
+  const sosText = `SOS! I feel unsafe walking right now in ${city?.name ?? emergencyProfile.countryName}. My live location: ${mapsUrl}${havenBit} Sent via Saathi AI Safety App.`;
 
   const copySos = async () => {
     try {
@@ -129,9 +129,12 @@ export const SosModal: React.FC<SosModalProps> = ({
     } catch {}
   };
 
-  const primaryPhone = contacts.find((c) => c.phone.trim())?.phone.replace(/\D/g, '') ?? '';
+  const primaryPhone = formatWhatsAppNumber(
+    contacts.find((c) => c.phone.trim())?.phone,
+    emergencyProfile.countryCode
+  );
   const whatsappHref = primaryPhone
-    ? `https://wa.me/${primaryPhone.length === 10 ? '91' + primaryPhone : primaryPhone}?text=${encodeURIComponent(sosText)}`
+    ? `https://wa.me/${primaryPhone}?text=${encodeURIComponent(sosText)}`
     : `https://wa.me/?text=${encodeURIComponent(sosText)}`;
 
   const addContact = (e: React.FormEvent) => {
@@ -168,33 +171,51 @@ export const SosModal: React.FC<SosModalProps> = ({
               <ShieldAlert className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="font-display text-base font-extrabold text-white">Indian Emergency SOS</h2>
+              <h2 className="font-display text-base font-extrabold text-white">
+                Emergency SOS · {emergencyProfile.flag} {emergencyProfile.countryName}
+              </h2>
               <p className="text-[11px] text-rose-200">
-                {city ? city.police_unit : 'All-India Emergency Response 112'}
+                {city && city.country_code === emergencyProfile.countryCode
+                  ? city.police_unit
+                  : `24×7 Local Emergency Dispatch (${emergencyProfile.primaryNumber})`}
               </p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-xl p-1.5 text-slate-300 hover:bg-slate-800 cursor-pointer"
-          >
-            <X className="h-5 w-5" />
-          </button>
+          <div className="flex items-center gap-1.5">
+            <select
+              aria-label="Emergency Country"
+              value={countryOverride}
+              onChange={(e) => setCountryOverride(e.target.value)}
+              className="rounded-xl bg-slate-900 border border-rose-400/35 px-2 py-1 text-[11px] font-bold text-white cursor-pointer"
+            >
+              {EMERGENCY_COUNTRY_LIST.map((c) => (
+                <option key={c.countryCode} value={c.countryCode}>
+                  {c.flag} {c.countryCode} ({c.primaryNumber})
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-xl p-1.5 text-slate-300 hover:bg-slate-800 cursor-pointer"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
         </div>
 
         <div className="flex-1 overflow-y-auto saathi-scroll p-5 space-y-4">
-          {/* Indian National & Women's Emergency Helplines */}
+          {/* Country-Aware National & Women's Emergency Helplines */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            {INDIA_HELPLINES.map((h) => (
+            {emergencyProfile.helplines.map((h) => (
               <a
                 key={h.number}
-                href={`tel:${h.number}`}
+                href={`tel:${sanitizeTel(h.number)}`}
                 className={`flex items-center justify-between rounded-2xl px-3.5 py-2.5 text-white shadow-lg transition ${h.accent}`}
               >
                 <div>
                   <div className="font-display text-sm font-extrabold">
-                    Dial {h.number} · {h.label}
+                    {h.label}
                   </div>
                   <div className="text-[10px] text-white/85">{h.sub}</div>
                 </div>
@@ -276,7 +297,7 @@ export const SosModal: React.FC<SosModalProps> = ({
                 type="tel"
                 value={newPhone}
                 onChange={(e) => setNewPhone(e.target.value)}
-                placeholder="+91 98XXXXXXXX"
+                placeholder={emergencyProfile.phonePlaceholder}
                 className="rounded-xl bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-teal-400"
               />
             </div>

@@ -88,27 +88,27 @@ const QUICK_PLACE_SLOTS: {
   tone: string;
 }[] = [
   { slot: 'home', defaultLabel: 'Home', icon: Home, tone: 'text-pink-300 bg-pink-500/15 border-pink-400/30' },
-  { slot: 'hostel', defaultLabel: 'Hostel / PG', icon: GraduationCap, tone: 'text-violet-300 bg-violet-500/15 border-violet-400/30' },
-  { slot: 'work', defaultLabel: 'College / Office', icon: Briefcase, tone: 'text-teal-300 bg-teal-500/15 border-teal-400/30' },
-  { slot: 'metro', defaultLabel: 'My Metro', icon: TrainFront, tone: 'text-cyan-300 bg-cyan-500/15 border-cyan-400/30' },
+  { slot: 'hostel', defaultLabel: 'Dorm / Hostel', icon: GraduationCap, tone: 'text-violet-300 bg-violet-500/15 border-violet-400/30' },
+  { slot: 'work', defaultLabel: 'Campus / Work', icon: Briefcase, tone: 'text-teal-300 bg-teal-500/15 border-teal-400/30' },
+  { slot: 'metro', defaultLabel: 'Transit Stop', icon: TrainFront, tone: 'text-cyan-300 bg-cyan-500/15 border-cyan-400/30' },
 ];
 
-const INDIA_NIGHT_TIPS = [
+const GLOBAL_NIGHT_TIPS = [
   {
-    title: 'Walk Facing Oncoming Traffic on Lit Footpaths',
-    body: 'Staying on well-lit main avenues where open shops and passing traffic can see you dramatically reduces risk after 9 PM.',
+    title: 'Walk Facing Oncoming Traffic on Lit Sidewalks',
+    body: 'Staying on well-lit main avenues where open shops and passing traffic can see you dramatically reduces risk after dark.',
   },
   {
     title: 'Use Fake Call or Saathi AI Before Things Escalate',
-    body: 'Speaking aloud on a live call ("I\'m 2 minutes from the gate, Papa is waiting outside") is one of the fastest non-confrontational deterrents.',
+    body: 'Speaking aloud on a live call ("I\'m 2 minutes away, waiting right outside") is one of the fastest non-confrontational deterrents.',
   },
   {
-    title: 'Share Your Live Walk Link Before Leaving Metro Gates',
-    body: 'Tap "Share Live Walk" so Mom or Didi can watch your live beacon, ETA, and nearest Police Pink Booth in real time.',
+    title: 'Share Your Live Walk Link Before Leaving Transit Stops',
+    body: 'Tap "Share Live Walk" so family or roommates can watch your live beacon, ETA, and nearest 24×7 Safe Haven in real time.',
   },
   {
-    title: 'Know India\'s 24×7 Women\'s Rapid Helplines',
-    body: 'Dial 112 (All-India Emergency), 1091 (Women Police PCR), or 181 (Women in Distress). Saathi AI\'s SOS screen works even without internet.',
+    title: 'Local Emergency SOS Works Anywhere Worldwide — Even Offline',
+    body: 'Saathi AI adapts automatically to your country (911 US/CA, 999 UK/UAE/SG, 000 AU, 110 JP, 112 EU/India/Global) and works offline.',
   },
 ];
 
@@ -168,7 +168,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
   const handleInviteFriend = async () => {
     const shareUrl = getShareInviteUrl();
-    const shareText = `Hey! I'm using Saathi AI — a free women's night safety app for India with well-lit safe routes, 24×7 Police Pink Booths, live AI voice companion, fake call & 1-tap SOS 112. Download it on Google Play: ${shareUrl}`;
+    const shareText = `Hey! I'm using Saathi AI — a free women's night safety app worldwide with well-lit safe routes, 24×7 Safe Havens, live AI voice companion, fake call & 1-tap SOS. Download it on Google Play: ${shareUrl}`;
     if (navigator.share) {
       try {
         await navigator.share({
@@ -292,7 +292,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       : null,
   ].filter(Boolean) as { name: string; phone: string; badge: string }[];
 
-  const currentTip = INDIA_NIGHT_TIPS[tipIdx];
+  const currentTip = GLOBAL_NIGHT_TIPS[tipIdx];
+  const localEmergencyNum = currentCity?.emergency_number || '112';
 
   return (
     <div className="h-screen w-screen overflow-y-auto saathi-scroll bg-[#090713] text-[#FAF7FF] pb-28 md:pb-24">
@@ -453,13 +454,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <div className="relative z-10 flex items-center justify-between gap-3">
               <div>
                 <div className="inline-flex items-center gap-1 rounded-full bg-black/25 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-rose-100">
-                  Tap for 112/1091 · Hold 2s Panic
+                  Tap for SOS {localEmergencyNum} · Hold 2s Panic
                 </div>
                 <div className="font-display text-lg font-extrabold text-white mt-1.5">
                   Emergency SOS Shield
                 </div>
                 <div className="text-[11px] text-rose-100/90 mt-0.5">
-                  Instant 112 · 1091 · 181, Siren &amp; Live GPS
+                  Instant {localEmergencyNum} / Women&apos;s Helpline, Siren &amp; Live GPS
                 </div>
               </div>
               <div className="h-12 w-12 rounded-2xl bg-white/18 flex items-center justify-center text-white shrink-0">
@@ -476,7 +477,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           >
             <div>
               <div className="inline-flex items-center gap-1 rounded-full bg-indigo-500/20 px-2.5 py-0.5 text-[10px] font-bold text-indigo-200">
-                <Sparkles className="h-3 w-3" /> English · Hinglish · हिन्दी
+                <Sparkles className="h-3 w-3" /> EN · ES · FR · Hinglish · हिन्दी
               </div>
               <div className="font-display text-base font-extrabold text-white mt-1.5">
                 Call Saathi AI
@@ -521,7 +522,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 Where are you heading tonight?
               </h2>
               <p className="text-xs text-purple-200/65 mt-0.5">
-                Tap a saved place or search anywhere in India to compare safest lit walking routes.
+                Tap a saved place or search any street worldwide to compare safest well-lit walking routes.
               </p>
             </div>
             <button
@@ -533,7 +534,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </button>
           </div>
 
-          {/* Live Pan-India Destination Search */}
+          {/* Live Worldwide Destination Search */}
           <div className="relative">
             <div className="flex items-center gap-2.5 rounded-2xl bg-[#090713] border border-purple-300/20 focus-within:border-teal-400 px-4 py-3 transition">
               <Search className="h-4 w-4 text-teal-400 shrink-0" />
@@ -541,7 +542,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder={`Search destination in ${currentCity?.name ?? 'India'} (metro, hostel, market)...`}
+                placeholder={`Search any address in ${currentCity?.name ?? 'your city'} or worldwide...`}
                 className="flex-1 bg-transparent text-sm text-white placeholder:text-purple-200/40 focus:outline-none"
               />
               {searching && <span className="text-[11px] text-teal-300">Searching...</span>}
@@ -849,7 +850,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </div>
               <div className="text-xs">
                 <div className="text-[10px] font-bold uppercase tracking-wider text-amber-300">
-                  Night Safety Tip ({tipIdx + 1}/{INDIA_NIGHT_TIPS.length})
+                  Night Safety Tip ({tipIdx + 1}/{GLOBAL_NIGHT_TIPS.length})
                 </div>
                 <div className="font-display text-sm font-bold text-white mt-0.5">
                   {currentTip.title}
@@ -859,7 +860,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
             <button
               type="button"
-              onClick={() => setTipIdx((i) => (i + 1) % INDIA_NIGHT_TIPS.length)}
+              onClick={() => setTipIdx((i) => (i + 1) % GLOBAL_NIGHT_TIPS.length)}
               className="rounded-xl bg-white/8 hover:bg-white/14 border border-white/12 px-3 py-1.5 text-[11px] font-bold text-purple-100 shrink-0 cursor-pointer"
             >
               Next Tip
@@ -899,7 +900,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 Share Saathi AI with your sister, roommate, or hostel group
               </div>
               <p className="text-[11px] text-purple-200/75 mt-0.5 leading-relaxed">
-                100% free, zero ads, private on your device. Every woman who joins makes night streets safer across India.
+                100% free, zero ads, private on your device. Every woman who joins makes night streets safer worldwide.
               </p>
             </div>
           </div>
@@ -959,8 +960,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 GPS is used solely when you plan a safe route, walk with Saathi AI, or share an encrypted live trip link (which auto-expires after 2 hours).
               </div>
               <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-3">
-                <strong className="text-white block mb-0.5">3. Emergency Notice</strong>
-                In immediate danger, always dial <strong>112</strong> (National Emergency), <strong>1091</strong> (Women Police), or <strong>181</strong> directly. Saathi AI is a personal safety aid and does not replace police emergency dispatch.
+                <strong className="text-white block mb-0.5">3. Global Emergency Notice (GDPR / CCPA / DPDP)</strong>
+                In immediate danger, always dial your local emergency service (<strong>911</strong> US/CA, <strong>999</strong> UK/UAE/SG, <strong>000</strong> AU, <strong>110</strong> JP, or <strong>112</strong> EU/India/Global). Saathi AI is a personal safety aid and does not replace official emergency dispatch.
               </div>
             </div>
 

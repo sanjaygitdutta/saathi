@@ -136,9 +136,13 @@ export const saathiApi = {
 
   getCities: () => apiFetch<CityInfo[]>('/cities'),
 
-  geocode: (q: string, cityId?: string) => {
+  geocode: (q: string, cityId?: string, near?: LatLng | null) => {
     const params = new URLSearchParams({ q });
     if (cityId) params.set('city_id', cityId);
+    if (near) {
+      params.set('lat', String(near.lat));
+      params.set('lng', String(near.lng));
+    }
     return apiFetch<GeocodeResult[]>(`/geocode?${params.toString()}`);
   },
 
@@ -199,6 +203,7 @@ export const saathiApi = {
     message: string;
     language: VoiceLang;
     persona?: CompanionPersona;
+    emergency_number?: string;
     user_lat?: number;
     user_lng?: number;
     route_safety_score?: number;

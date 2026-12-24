@@ -26,7 +26,7 @@ def haversine_m(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
 
 
 async def fetch_live_osm_havens(lat: float, lng: float, radius_m: int = 1800) -> list[dict[str, Any]]:
-    """Query Overpass OSM for real police stations, hospitals, and metro stations anywhere in India."""
+    """Query Overpass OSM for real 24x7 police stations, hospitals, pharmacies, and transit hubs anywhere worldwide."""
     cache_key = f"{round(lat, 2)}:{round(lng, 2)}:{radius_m}"
     cached = _OVERPASS_CACHE.get(cache_key)
     if cached is not None:
@@ -48,7 +48,7 @@ async def fetch_live_osm_havens(lat: float, lng: float, radius_m: int = 1800) ->
             resp = await client.post(
                 OVERPASS_BASE_URL,
                 data={"data": query},
-                headers={"User-Agent": "SaathiIndiaSafetyApp/1.0"},
+                headers={"User-Agent": "SaathiGlobalSafetyApp/2.0"},
             )
             if resp.status_code != 200:
                 return []
@@ -69,18 +69,19 @@ async def fetch_live_osm_havens(lat: float, lng: float, radius_m: int = 1800) ->
             continue
 
         amenity = tags.get("amenity", "")
+        default_emg = "911" if (-170.0 <= lng <= -50.0 and lat >= 14.0) else ("000" if (-45.0 <= lat <= -10.0 and 112.0 <= lng <= 155.0) else "112")
         if amenity == "police":
             kind = "police"
-            phone = tags.get("phone") or "112"
+            phone = tags.get("phone") or default_emg
         elif amenity == "hospital":
             kind = "hospital"
-            phone = tags.get("phone") or "108"
+            phone = tags.get("phone") or default_emg
         elif amenity == "pharmacy":
             kind = "pharmacy_24x7"
-            phone = tags.get("phone") or "112"
+            phone = tags.get("phone") or default_emg
         else:
             kind = "metro"
-            phone = "112"
+            phone = default_emg
 
         address = tags.get("addr:street") or tags.get("addr:full") or tags.get("addr:suburb") or "OpenStreetMap Verified Location"
         results.append(

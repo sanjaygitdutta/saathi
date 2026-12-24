@@ -5,8 +5,8 @@ from pydantic import BaseModel, Field
 
 
 class LatLng(BaseModel):
-    lat: float = Field(..., ge=6.0, le=38.0, description="Latitude within India bounds")
-    lng: float = Field(..., ge=68.0, le=98.0, description="Longitude within India bounds")
+    lat: float = Field(..., ge=-90.0, le=90.0, description="Latitude (WGS84 global)")
+    lng: float = Field(..., ge=-180.0, le=180.0, description="Longitude (WGS84 global)")
 
 
 class CityPreset(BaseModel):
@@ -23,6 +23,10 @@ class CityInfo(BaseModel):
     id: str
     name: str
     state: str
+    country_code: str = "IN"
+    country_name: str = "India"
+    emergency_number: str = "112"
+    women_helpline: Optional[str] = "1091"
     center: LatLng
     zoom: int = 13
     emergency_note: str
@@ -52,8 +56,8 @@ class IncidentRecord(BaseModel):
 
 class IncidentCreateRequest(BaseModel):
     city_id: Optional[str] = Field(None, max_length=32)
-    lat: float = Field(..., ge=6.0, le=38.0)
-    lng: float = Field(..., ge=68.0, le=98.0)
+    lat: float = Field(..., ge=-90.0, le=90.0)
+    lng: float = Field(..., ge=-180.0, le=180.0)
     category: Literal[
         "poor_lighting",
         "harassment",
@@ -170,10 +174,11 @@ class ChatTurn(BaseModel):
 
 class CompanionChatRequest(BaseModel):
     message: str = Field(..., min_length=1, max_length=600)
-    language: Literal["en", "hinglish", "hi"] = "en"
+    language: Literal["en", "hinglish", "hi", "es", "fr"] = "en"
     persona: Literal["saathi", "didi", "mom", "papa"] = "saathi"
-    user_lat: Optional[float] = Field(None, ge=6.0, le=38.0)
-    user_lng: Optional[float] = Field(None, ge=68.0, le=98.0)
+    emergency_number: str = Field("112", max_length=20)
+    user_lat: Optional[float] = Field(None, ge=-90.0, le=90.0)
+    user_lng: Optional[float] = Field(None, ge=-180.0, le=180.0)
     route_safety_score: Optional[int] = Field(None, ge=0, le=100)
     eta_minutes: Optional[float] = Field(None, ge=0.0, le=600.0)
     nearest_haven_name: Optional[str] = Field(None, max_length=120)
@@ -193,8 +198,8 @@ class CheckInCreateRequest(BaseModel):
     contact_phone: str = Field(..., min_length=6, max_length=24, pattern=r"^[+0-9\-\s()]{6,24}$")
     destination_name: str = Field(..., min_length=1, max_length=140)
     expected_minutes: int = Field(..., ge=1, le=240)
-    origin_lat: float = Field(..., ge=6.0, le=38.0)
-    origin_lng: float = Field(..., ge=68.0, le=98.0)
+    origin_lat: float = Field(..., ge=-90.0, le=90.0)
+    origin_lng: float = Field(..., ge=-180.0, le=180.0)
 
 
 class CheckInRecord(BaseModel):
@@ -210,20 +215,20 @@ class CheckInRecord(BaseModel):
 
 class LiveTripCreateRequest(BaseModel):
     walker_name: str = Field("Saathi User", min_length=1, max_length=60)
-    city_name: str = Field("India", min_length=1, max_length=60)
+    city_name: str = Field("Worldwide", min_length=1, max_length=60)
     origin_name: str = Field(..., min_length=1, max_length=140)
     destination_name: str = Field(..., min_length=1, max_length=140)
     safety_score: int = Field(75, ge=0, le=100)
     eta_minutes: float = Field(15.0, ge=0.0, le=600.0)
-    current_lat: float = Field(..., ge=6.0, le=38.0)
-    current_lng: float = Field(..., ge=68.0, le=98.0)
+    current_lat: float = Field(..., ge=-90.0, le=90.0)
+    current_lng: float = Field(..., ge=-180.0, le=180.0)
     route_coordinates: list[list[float]] = Field(default_factory=list, max_length=500)
     nearest_haven_name: Optional[str] = Field(None, max_length=120)
 
 
 class LiveTripUpdateRequest(BaseModel):
-    current_lat: float = Field(..., ge=6.0, le=38.0)
-    current_lng: float = Field(..., ge=68.0, le=98.0)
+    current_lat: float = Field(..., ge=-90.0, le=90.0)
+    current_lng: float = Field(..., ge=-180.0, le=180.0)
     eta_minutes: float = Field(..., ge=0.0, le=600.0)
     progress_pct: int = Field(0, ge=0, le=100)
     status: Literal["active", "arrived", "sos"] = "active"

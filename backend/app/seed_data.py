@@ -5,6 +5,8 @@ import random
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
+from .global_cities import GLOBAL_CITIES, GLOBAL_LANDMARKS, GLOBAL_RISK_CLUSTERS, GLOBAL_SAFE_HAVENS
+
 # Curated Indian metro definitions with real coordinates, women's safety police units, and night-walk presets
 CITIES: list[dict[str, Any]] = [
     {
@@ -487,8 +489,32 @@ def _offset_lat_lng(lat: float, lng: float, dist_km: float, bearing_rad: float) 
     return round(lat + dlat, 6), round(lng + dlng, 6)
 
 
+# Merge global cities, havens, landmarks & risk clusters into core collections
+for _c in CITIES:
+    _c.setdefault("country_code", "IN")
+    _c.setdefault("country_name", "India")
+    _c.setdefault("emergency_number", "112")
+    _c.setdefault("women_helpline", "1091")
+
+CITIES.extend(GLOBAL_CITIES)
+CURATED_SAFE_HAVENS.extend(GLOBAL_SAFE_HAVENS)
+LOCAL_LANDMARKS.extend(GLOBAL_LANDMARKS)
+for _gc in GLOBAL_RISK_CLUSTERS:
+    HOTSPOT_CLUSTERS.append(
+        {
+            "city_id": _gc["city_id"],
+            "lat": _gc["lat"],
+            "lng": _gc["lng"],
+            "radius_km": 0.35,
+            "count": _gc["count"],
+            "bias": _gc["categories"],
+            "note": _gc["note"],
+        }
+    )
+
+
 def generate_seed_incidents() -> list[dict[str, Any]]:
-    """Deterministically generate ~1,100+ structured realistic Indian safety incident records."""
+    """Deterministically generate structured realistic global & Indian safety incident records."""
     rng = random.Random(20260401)
     now = datetime.now(timezone.utc)
     records: list[dict[str, Any]] = []
@@ -585,8 +611,8 @@ def generate_seed_incidents() -> list[dict[str, Any]]:
 
 
 def infer_city_id(lat: float, lng: float) -> str:
-    """Find the closest supported Indian metro, or return 'india' for pan-India locations."""
-    best_city = "india"
+    """Find the closest curated global metro (~50 km radius), or return 'global' for any city worldwide."""
+    best_city = "global"
     best_dist_sq = float("inf")
     for city in CITIES:
         dlat = lat - city["center"]["lat"]
@@ -595,5 +621,4 @@ def infer_city_id(lat: float, lng: float) -> str:
         if dist_sq < best_dist_sq:
             best_dist_sq = dist_sq
             best_city = city["id"]
-    # ~0.45 deg is ~50 km radius around metro center
-    return best_city if best_dist_sq <= 0.45 * 0.45 else "india"
+    return best_city if best_dist_sq <= 0.45 * 0.45 else "global"

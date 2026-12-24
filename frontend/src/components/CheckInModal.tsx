@@ -151,7 +151,7 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({
                   type="tel"
                   value={contactPhone}
                   onChange={(e) => setContactPhone(e.target.value)}
-                  placeholder="+91 98XXXXXXXX"
+                  placeholder="+1 / +44 / +91 Phone"
                   className="w-full rounded-xl bg-[#090713] border border-purple-300/20 px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-teal-400"
                 />
               </div>

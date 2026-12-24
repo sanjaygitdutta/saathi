@@ -136,21 +136,22 @@ def init_db() -> None:
         if "expires_at" not in tr_cols:
             conn.execute("ALTER TABLE live_trips ADD COLUMN expires_at TEXT NOT NULL DEFAULT ''")
 
-        # Seed safe havens if empty
-        haven_count = conn.execute("SELECT COUNT(*) FROM safe_havens").fetchone()[0]
-        if haven_count == 0:
-            conn.executemany(
-                """
-                INSERT INTO safe_havens (id, city_id, name, kind, lat, lng, address, phone, open_24x7)
-                VALUES (:id, :city_id, :name, :kind, :lat, :lng, :address, :phone, 1)
-                """,
-                CURATED_SAFE_HAVENS,
-            )
+        # Upsert curated global & Indian safe havens (non-destructive on existing DBs)
+        conn.executemany(
+            """
+            INSERT OR IGNORE INTO safe_havens (id, city_id, name, kind, lat, lng, address, phone, open_24x7)
+            VALUES (:id, :city_id, :name, :kind, :lat, :lng, :address, :phone, 1)
+            """,
+            CURATED_SAFE_HAVENS,
+        )
 
-        # Seed incidents if empty
-        inc_count = conn.execute("SELECT COUNT(*) FROM incidents").fetchone()[0]
-        if inc_count == 0:
-            seed_rows = generate_seed_incidents()
+        # Seed incidents for any newly added global cities that have 0 rows yet
+        existing_cities = {
+            r["city_id"]
+            for r in conn.execute("SELECT DISTINCT city_id FROM incidents").fetchall()
+        }
+        seed_rows = [row for row in generate_seed_incidents() if row["city_id"] not in existing_cities]
+        if seed_rows:
             conn.executemany(
                 """
                 INSERT INTO incidents (
@@ -485,7 +486,7 @@ def create_live_trip(
                 tid,
                 owner_hash,
                 walker_name.strip() or "Saathi User",
-                city_name.strip() or "India",
+                city_name.strip() or "Worldwide",
                 origin_name.strip(),
                 destination_name.strip(),
                 safety_score,

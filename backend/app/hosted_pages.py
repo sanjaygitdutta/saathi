@@ -30,8 +30,8 @@ PRIVACY_HTML = """<!doctype html>
       <h1>Privacy Policy</h1>
       <p>Effective Date: December 2026 · Android Package: <code>in.saathi.safetynav</code></p>
       <div class="card">
-        <h2>1. Our Privacy Promise</h2>
-        <p>Saathi AI is built for women and girls across India. We do <strong>not</strong> show third-party ads, we do <strong>not</strong> sell or rent personal data, and we do <strong>not</strong> track your location in the background when you are not actively using navigation or a live trip link.</p>
+        <h2>1. Our Global Privacy Promise</h2>
+        <p>Saathi AI is built for women and girls worldwide. We comply with GDPR (EU/UK), CCPA/CPRA (USA), and DPDP (India) privacy principles: we do <strong>not</strong> show third-party ads, we do <strong>not</strong> sell or rent personal data, and we do <strong>not</strong> track your location in the background when you are not actively using navigation or a live trip link.</p>
         <h2>2. Data Stored Locally on Your Device</h2>
         <ul>
           <li>Your display name, city selection, voice language, saved places (Home, Hostel/PG, College, Metro), and Safety Circle emergency contacts stay privately on your phone.</li>
@@ -47,7 +47,7 @@ PRIVACY_HTML = """<!doctype html>
         <h2>4. Optional Voice &amp; Microphone Access</h2>
         <p>Microphone access is optional and only used while speaking to Saathi AI. We never record or archive background audio.</p>
         <h2>5. Emergency Services Notice</h2>
-        <p>Saathi AI assists with quick dialing of India's official emergency helplines (<strong>112</strong>, <strong>1091</strong>, <strong>181</strong>, <strong>100</strong>, <strong>108</strong>) and does not replace official police or medical emergency dispatch.</p>
+        <p>Saathi AI assists with quick dialing of local emergency services worldwide (including <strong>112</strong> Global/EU/India, <strong>911</strong> US/Canada, <strong>999</strong> UK/UAE/Singapore, <strong>000</strong> Australia, and <strong>110</strong> Japan) and does not replace official police or medical emergency dispatch.</p>
         <h2>6. Contact &amp; Data Deletion</h2>
         <p>For privacy inquiries or data deletion requests, contact the publisher email listed on the <a href="https://play.google.com/store/apps/details?id=in.saathi.safetynav">Saathi AI Google Play Store page</a>.</p>
       </div>
@@ -108,13 +108,13 @@ def render_live_tracker_html(trip_id: str) -> str:
       </div>
       <div class="actions">
         <a id="gmaps-link" class="btn btn-map" href="#" target="_blank" rel="noreferrer">Open Pin in Maps</a>
-        <a class="btn btn-sos" href="tel:112">Call 112</a>
+        <a class="btn btn-sos" href="tel:112">SOS 112</a>
       </div>
     </div>
     <div class="bottom-cta">
       <div>
         <div style="font-size:12px;font-weight:800;color:#fff;">Protected by Saathi AI</div>
-        <div style="font-size:11px;color:#d8b4fe;">Free women's night safety routes &amp; SOS 112</div>
+        <div style="font-size:11px;color:#d8b4fe;">Free worldwide women's night safety routes &amp; SOS</div>
       </div>
       <a class="cta-btn" id="store-link" href="#" target="_blank" rel="noreferrer">Get on Google Play</a>
     </div>

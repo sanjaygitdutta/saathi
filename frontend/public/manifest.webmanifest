@@ -2,14 +2,14 @@
   "id": "in.saathi.safetynav",
   "name": "Saathi AI: Women Night Safety & SOS",
   "short_name": "Saathi AI",
-  "description": "Walk fearless across India with Saathi AI: safety-scored well-lit walking routes, street-lighting & hazard maps, verified 24x7 Police Pink Booths & Hospitals, live AI voice companion in English/Hinglish/Hindi, realistic fake call, live family tracking & 1-tap SOS 112.",
+  "description": "Walk fearless worldwide with Saathi AI: safety-scored well-lit walking routes, live street-lighting & hazard maps, verified 24x7 Police Stations, Safe Booths & Hospitals, 5-language AI voice companion (EN/ES/FR/Hinglish/Hindi), realistic fake call, live family tracking & local 1-tap SOS (112/911/999/000).",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#090713",
   "theme_color": "#090713",
   "orientation": "portrait-primary",
-  "lang": "en-IN",
+  "lang": "en",
   "categories": ["navigation", "lifestyle", "utilities"],
   "icons": [
     {

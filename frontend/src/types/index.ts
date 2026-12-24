@@ -1,4 +1,4 @@
-export type VoiceLang = 'en' | 'hinglish' | 'hi';
+export type VoiceLang = 'en' | 'hinglish' | 'hi' | 'es' | 'fr';
 export type CompanionPersona = 'saathi' | 'didi' | 'mom' | 'papa';
 export type SidebarTab = 'routes' | 'walk' | 'sos' | 'community';
 export type AppScreen = 'dashboard' | 'map';
@@ -49,6 +49,10 @@ export interface CityInfo {
   id: string;
   name: string;
   state: string;
+  country_code?: string;
+  country_name?: string;
+  emergency_number?: string;
+  women_helpline?: string | null;
   center: LatLng;
   zoom: number;
   emergency_note: string;

@@ -4,6 +4,7 @@ import { App as CapApp } from '@capacitor/app';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import { CheckCircle2, PhoneCall, PhoneOff, Plus, Share2, ShieldAlert } from 'lucide-react';
 import { saathiApi } from './api/client';
+import { formatWhatsAppNumber } from './data/emergencyDirectory';
 import { ActiveWalkBar } from './components/ActiveWalkBar';
 import { CheckInModal } from './components/CheckInModal';
 import { CompanionModal } from './components/CompanionModal';
@@ -58,10 +59,10 @@ const DEFAULT_PROFILE: UserProfile = {
 };
 
 const CALLER_DISPLAY: Record<CompanionPersona, { name: string; initial: string; sub: string }> = {
-  saathi: { name: 'Saathi AI', initial: 'S', sub: 'Saathi Safety Companion · India' },
-  didi: { name: 'Didi ❤️', initial: 'D', sub: 'Mobile · India (+91)' },
-  mom: { name: 'Mom', initial: 'M', sub: 'Mobile · India (+91)' },
-  papa: { name: 'Papa', initial: 'P', sub: 'Mobile · India (+91)' },
+  saathi: { name: 'Saathi AI', initial: 'S', sub: 'Saathi Global Safety Companion' },
+  didi: { name: 'Didi ❤️', initial: 'D', sub: 'Mobile · Family' },
+  mom: { name: 'Mom', initial: 'M', sub: 'Mobile · Family' },
+  papa: { name: 'Dad / Papa', initial: 'P', sub: 'Mobile · Family' },
 };
 
 function loadProfile(): UserProfile {
@@ -234,15 +235,19 @@ export function App() {
   const currentCity = useMemo<CityInfo | null>(() => {
     const found = cities.find((c) => c.id === selectedCityId);
     if (found) return found;
-    if (selectedCityId === 'india') {
+    if (selectedCityId === 'global' || selectedCityId === 'india') {
       return {
-        id: 'india',
-        name: 'Pan-India (Live)',
-        state: 'India',
-        center: origin ?? { lat: 20.5937, lng: 78.9629 },
+        id: 'global',
+        name: 'Worldwide GPS (Live)',
+        state: 'Global',
+        country_code: 'GLOBAL',
+        country_name: 'Global / International',
+        emergency_number: '112',
+        women_helpline: null,
+        center: origin ?? { lat: 40.742, lng: -73.991 },
         zoom: 13,
-        police_unit: 'All-India Emergency Response (112 / 1091 / 181)',
-        emergency_note: 'Live OpenStreetMap lighting, pedestrian routing & Overpass Safe Havens active anywhere in India.',
+        police_unit: 'Global Emergency Response (112 / 911 / 999)',
+        emergency_note: 'Live OpenStreetMap lighting, pedestrian routing & 24x7 Safe Havens active anywhere worldwide.',
         incident_count: incidents.length,
         haven_count: havens.length,
         presets: [],
@@ -1048,6 +1053,7 @@ export function App() {
         onClose={() => setShareTripOpen(false)}
         trip={activeLiveTrip}
         trustedPhone={profile.trustedPhone}
+        countryCode={currentCity?.country_code}
         onOpenTrackerPreview={(tid) => setTrackingTripId(tid)}
       />
 
@@ -1073,6 +1079,7 @@ export function App() {
         etaMinutes={walking ? walk.remainingMinutes : selectedRoute?.duration_min}
         nearestHaven={nearestHaven}
         upcomingAlert={walk.activeAlert?.message ?? selectedRoute?.alerts[0]?.message}
+        emergencyNumber={currentCity?.emergency_number || '112'}
         onRerouteToHaven={(hv) => {
           handleRerouteToHaven(hv);
           setScreen('map');
@@ -1080,7 +1087,7 @@ export function App() {
         onOpenSos={() => setSosOpen(true)}
       />
 
-      {/* Indian Emergency SOS Modal */}
+      {/* Global Country-Aware Emergency SOS Modal */}
       <SosModal
         open={sosOpen}
         onClose={() => setSosOpen(false)}
@@ -1123,10 +1130,10 @@ export function App() {
         onMarkedSafe={handleMarkCheckInSafe}
       />
 
-      {/* Offline Reassurance Banner — SOS 112, Siren & Fake Call stay 100% functional without internet */}
+      {/* Offline Reassurance Banner — Local SOS, Siren & Fake Call stay 100% functional without internet */}
       {isOffline && (
         <div className="fixed top-2 inset-x-3 z-[1150] max-w-md mx-auto rounded-2xl bg-amber-950/95 border border-amber-400/50 px-3.5 py-2 text-center text-[11px] font-bold text-amber-100 shadow-xl backdrop-blur-md">
-          Offline Mode · SOS 112 / 1091, Loud Siren &amp; Fake Call are still active
+          Offline Mode · Local SOS ({currentCity?.emergency_number || '112'}), Loud Siren &amp; Fake Call are still active
         </div>
       )}
 
@@ -1164,10 +1171,10 @@ export function App() {
             </div>
 
             <a
-              href={`https://wa.me/${(() => {
-                const digits = activeCheckIn.contact_phone.replace(/\D/g, '');
-                return digits.length === 10 ? '91' + digits : digits;
-              })()}?text=${encodeURIComponent(
+              href={`https://wa.me/${formatWhatsAppNumber(
+                activeCheckIn.contact_phone,
+                currentCity?.country_code
+              )}?text=${encodeURIComponent(
                 `SAFETY ALERT from Saathi AI: I have not checked in on time while walking to ${activeCheckIn.destination_name}. Last live location: ${overdueMapsUrl}`
               )}`}
               target="_blank"

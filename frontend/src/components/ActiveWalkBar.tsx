@@ -141,9 +141,9 @@ export const ActiveWalkBar: React.FC<ActiveWalkBarProps> = ({
               type="button"
               onClick={onToggleLanguage}
               className="rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2.5 py-1.5 text-[11px] font-bold text-slate-200 cursor-pointer"
-              title="Cycle Voice Alert Language (EN / Hinglish / Hindi)"
+              title="Cycle Voice Alert Language (EN / ES / FR / Hinglish / Hindi)"
             >
-              {language === 'hi' ? 'हिन्दी' : language === 'hinglish' ? 'Hinglish' : 'EN'}
+              {language === 'hi' ? 'हिन्दी' : language === 'hinglish' ? 'Hinglish' : language.toUpperCase()}
             </button>
 
             <button
@@ -276,7 +276,7 @@ export const ActiveWalkBar: React.FC<ActiveWalkBarProps> = ({
             className="col-span-2 sm:col-span-1 flex items-center justify-center gap-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white py-2 px-2 text-xs font-extrabold shadow-lg shadow-rose-600/30 transition cursor-pointer"
           >
             <ShieldAlert className="h-3.5 w-3.5" />
-            SOS 112
+            SOS
           </button>
         </div>
       </div>

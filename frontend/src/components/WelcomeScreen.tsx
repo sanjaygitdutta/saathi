@@ -123,7 +123,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
                   Safest Lit Path · 88/100
                 </div>
                 <div className="absolute top-4 right-4 rounded-full bg-[#120D22]/85 border border-pink-400/45 backdrop-blur-md px-3 py-1 text-[11px] font-bold text-pink-200 shadow-lg">
-                  Pink Booth · 140m
+                  Safe Haven · 140m
                 </div>
               </div>
 
@@ -131,7 +131,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
                 <div className="space-y-2.5 text-center sm:text-left">
                   <div className="inline-flex items-center gap-1.5 rounded-full bg-pink-500/15 border border-pink-400/35 px-3 py-1 text-[11px] font-bold text-pink-200">
                     <Sparkles className="h-3.5 w-3.5 text-pink-300" />
-                    Designed for Women &amp; Girls Across India
+                    Designed for Women &amp; Girls Worldwide
                   </div>
                   <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-white leading-[1.15]">
                     Walk{' '}
@@ -141,7 +141,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
                     , every step home.
                   </h1>
                   <p className="text-sm text-purple-100/80 leading-relaxed">
-                    Whether you&apos;re returning from college, coaching, an evening shift, or a metro station — Saathi AI guides you through well-lit roads, stays on live voice call with you, and keeps your loved ones one tap away.
+                    Whether you&apos;re returning from university, a late shift, or a transit station anywhere in the world — Saathi AI guides you along well-lit roads, stays on live voice call with you, and keeps help one tap away.
                   </p>
                 </div>
 
@@ -158,7 +158,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
                   </div>
                   <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-2.5">
                     <ShieldAlert className="h-4 w-4 text-rose-300 mx-auto mb-1" />
-                    <div className="text-[11px] font-bold text-white">SOS 112/1091</div>
+                    <div className="text-[11px] font-bold text-white">SOS 112 / 911</div>
                     <div className="text-[10px] text-purple-200/60">Works offline too</div>
                   </div>
                 </div>
@@ -177,7 +177,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
                   Choose the safest lit road, not the darkest shortcut.
                 </h2>
                 <p className="text-xs sm:text-sm text-purple-100/75 leading-relaxed">
-                  Saathi AI checks real street lighting, community hazard reports, and nearby 24×7 Police Pink Booths, Hospitals, and Metro Gates across India.
+                  Saathi AI checks real street lighting, community hazard reports, and nearby 24×7 Police Stations, Women&apos;s Safe Booths, Hospitals, and Transit Hubs worldwide.
                 </p>
               </div>
 
@@ -237,13 +237,13 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
                     icon: PhoneCall,
                     tone: 'bg-indigo-500/20 border-indigo-400/35 text-indigo-200',
                     title: 'Saathi AI Live Voice Companion',
-                    desc: 'Talk hands-free in English, Hinglish, or हिन्दी. Keeps talking over the map if someone makes you uncomfortable.',
+                    desc: 'Talk hands-free in English, Español, Français, Hinglish, or हिन्दी. Keeps talking over the map if someone makes you uncomfortable.',
                   },
                   {
                     icon: PhoneIncoming,
                     tone: 'bg-pink-500/20 border-pink-400/35 text-pink-200',
                     title: 'Realistic Fake Incoming Call (With Ringtone)',
-                    desc: 'Trigger a ringing call from "Didi ❤️", "Mom", or "Papa" in 5 seconds — accepting launches a spoken family roleplay call.',
+                    desc: 'Trigger a ringing call from "Sister / Didi ❤️", "Mom", or "Dad" in 5 seconds — accepting launches a spoken family roleplay call.',
                   },
                   {
                     icon: Volume2,
@@ -299,7 +299,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
                       type="text"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      placeholder="e.g. Priya / Sneha / Kavya"
+                      placeholder="e.g. Maya / Priya / Sofia"
                       className="w-full rounded-xl bg-[#090713] border border-purple-300/20 px-3 py-2.5 text-xs text-white focus:outline-none focus:border-pink-400"
                     />
                   </div>
@@ -315,13 +315,17 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
                       {(cities.length > 0
                         ? cities
                         : [
-                            { id: 'delhi', name: 'Delhi NCR' },
-                            { id: 'mumbai', name: 'Mumbai' },
-                            { id: 'bengaluru', name: 'Bengaluru' },
-                            { id: 'hyderabad', name: 'Hyderabad' },
-                            { id: 'pune', name: 'Pune' },
-                            { id: 'chennai', name: 'Chennai' },
-                            { id: 'kolkata', name: 'Kolkata' },
+                            { id: 'nyc', name: 'New York City (USA)' },
+                            { id: 'london', name: 'London (UK)' },
+                            { id: 'toronto', name: 'Toronto (Canada)' },
+                            { id: 'sydney', name: 'Sydney (Australia)' },
+                            { id: 'dubai', name: 'Dubai (UAE)' },
+                            { id: 'singapore', name: 'Singapore' },
+                            { id: 'tokyo', name: 'Tokyo (Japan)' },
+                            { id: 'berlin', name: 'Berlin (Germany)' },
+                            { id: 'delhi', name: 'Delhi NCR (India)' },
+                            { id: 'mumbai', name: 'Mumbai (India)' },
+                            { id: 'bengaluru', name: 'Bengaluru (India)' },
                           ]
                       ).map((c) => (
                         <option key={c.id} value={c.id}>
@@ -356,10 +360,12 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
                     <label className="text-[11px] font-bold uppercase tracking-wider text-purple-200/70">
                       Voice Language
                     </label>
-                    <div className="grid grid-cols-3 gap-1.5">
+                    <div className="flex flex-wrap gap-1.5">
                       {(
                         [
                           { id: 'en', label: 'English' },
+                          { id: 'es', label: 'Español' },
+                          { id: 'fr', label: 'Français' },
                           { id: 'hinglish', label: 'Hinglish' },
                           { id: 'hi', label: 'हिन्दी' },
                         ] as { id: VoiceLang; label: string }[]
@@ -368,7 +374,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
                           key={l.id}
                           type="button"
                           onClick={() => setLanguage(l.id)}
-                          className={`rounded-xl border py-2 text-[11px] font-bold transition cursor-pointer ${
+                          className={`rounded-xl border px-2.5 py-1.5 text-[11px] font-bold transition cursor-pointer ${
                             language === l.id
                               ? 'bg-teal-400/20 border-teal-400 text-teal-200'
                               : 'bg-[#090713] border-white/10 text-purple-200/70'
@@ -399,7 +405,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
                       type="tel"
                       value={trustedPhone}
                       onChange={(e) => setTrustedPhone(e.target.value)}
-                      placeholder="+91 98XXXXXXXX"
+                      placeholder="+1 / +44 / +91 Phone"
                       className="rounded-xl bg-[#090713] border border-white/15 px-3 py-2 text-xs text-white focus:outline-none focus:border-pink-400"
                     />
                   </div>
@@ -415,7 +421,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
                       type="tel"
                       value={secondaryPhone}
                       onChange={(e) => setSecondaryPhone(e.target.value)}
-                      placeholder="+91 (optional)"
+                      placeholder="+CountryCode (optional)"
                       className="rounded-xl bg-[#090713] border border-white/10 px-3 py-2 text-xs text-white focus:outline-none focus:border-teal-400"
                     />
                   </div>

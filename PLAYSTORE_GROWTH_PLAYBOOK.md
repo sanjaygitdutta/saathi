@@ -186,3 +186,39 @@ Create 20–30 second authentic Hindi/Hinglish **Instagram Reels & YouTube Short
 - **Reply to 100% of Play Store reviews** within 24 hours (especially 1–3★ reviews — fixing reported bugs often converts 2★ to 5★).
 - **Ship a small improvement every 3–4 weeks** (Google Play rewards actively maintained apps).
 - **Run Play Console Store Listing Experiments** (A/B test Icon & Screenshot #1 every month until install conversion exceeds 35–40%).
+
+---
+
+## 7. Worldwide Google Play Launch Strategy (All 176+ Countries & Regions)
+
+Saathi AI `v2.0.0` is fully upgraded for **worldwide availability** (global WGS84 GPS/routing, 15 flagship cities across 6 continents + live OpenStreetMap everywhere, dynamic country SOS `911 / 999 / 000 / 110 / 112`, 5 voice languages `EN / ES / FR / Hinglish / हिन्दी`, and GDPR / CCPA / DPDP privacy compliance).
+
+### A. Enable All 176+ Countries in Google Play Console
+1. Go to **Play Console → Production → Countries/regions → Add countries/regions → Select All (176+ countries)**.
+2. Ensure **Device Catalog** keeps GPS & Microphone optional (already set `android:required="false"` in `AndroidManifest.xml`) so no Android phone or tablet is excluded worldwide.
+
+### B. Worldwide Multi-Language Play Store Localizations (Copy-Paste Titles & Short Descriptions)
+
+Localizing Play Store metadata into top global languages lets Google Play recommend Saathi AI natively in every major region:
+
+| Locale | App Title (≤30 chars) | Short Description (≤80 chars) |
+|---|---|---|
+| **`en-US` (USA / Global Default)** | `Saathi AI: Women Safety & SOS` | `Safest lit walking routes, 24x7 Safe Havens, AI voice call, fake call & SOS 911` |
+| **`en-GB` (UK / Australia / SG)** | `Saathi AI: Women Safety & SOS` | `Well-lit safe walking routes, 24x7 police & hospitals, AI call & SOS 999 / 000` |
+| **`es-419` / `es-ES` (LatAm & Spain)** | `Saathi AI: Seguridad Mujer SOS` | `Rutas nocturnas iluminadas, lugares seguros 24/7, llamada IA, llamada falsa SOS` |
+| **`fr-FR` (France / Canada / Africa)** | `Saathi AI : Sécurité Femme SOS` | `Trajets de nuit éclairés, refuges 24h/24, appel vocal IA, faux appel & SOS 112` |
+| **`de-DE` (Germany / Austria / CH)** | `Saathi AI: Frauen Sicherheit` | `Sicherste beleuchtete Wege, Schutzorte 24/7, KI-Anruf, Fake-Anruf & Notruf 112` |
+| **`pt-BR` (Brazil / Portugal)** | `Saathi AI: Segurança Mulher` | `Rotas noturnas iluminadas, locais seguros 24h, chamada IA, chamada falsa & SOS` |
+| **`hi-IN` (India Hindi)** | `Saathi AI: महिला सुरक्षा व SOS` | `सुरक्षित रास्ते, पिंक पुलिस बूथ, AI वॉइस साथी, फेक कॉल और 1-टैप SOS 112` |
+| **`ja-JP` (Japan)** | `Saathi AI：女性夜道安全＆SOS` | `明るい安全な帰宅ルート、24時間交番・病院、AI音声通話、フェイク着信、110番SOS` |
+| **`ar` (UAE / MENA)** | `Saathi AI: أمان النساء وSOS` | `أكثر الطرق المضاءة أماناً ليلاً، مراكز الشرطة 24/7، مكالمة AI ونجدة 999` |
+
+### C. Global Privacy & Compliance Readiness (Already Built In)
+- **EU / UK GDPR & US CCPA/CPRA & India DPDP:** Zero ads, zero third-party ad tracking SDKs, zero background location tracking, local on-device profile/contacts (user can wipe anytime), auto-expiring 192-bit live trip links, and standalone HTTPS Privacy Policy served at `/privacy`.
+- **Regional Content Ratings:** Complete IARC questionnaire in Play Console (12+ / Teen recommended due to safety/emergency terminology — clears every country rating board including USK Germany, PEGI Europe, ESRB US, and ACB Australia automatically).
+
+### D. Global Viral Growth Channels (Highest Organic ROI)
+- **TikTok + Instagram Reels + YouTube Shorts (English, Spanish & Hindi):** Short 20-second POV clips (*"Walking home alone from university/night shift? This free AI safety app shows lit streets, triggers a 5-sec Fake Call & dials 911/999/112"*).
+- **University Campuses Worldwide:** Partner with university student unions, women-in-STEM societies, and solo female travel communities (`r/solotravel`, female backpacker Facebook/Discord groups).
+- **Zero-Cost In-App Referral Engine:** Every shared Live Walk link opens `/track/{id}` with a 1-tap **"Get on Google Play"** CTA — turning worried parents, partners, and roommates in any country into instant word-of-mouth advocates!
+

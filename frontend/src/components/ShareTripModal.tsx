@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Check, Copy, ExternalLink, Radio, Share2, X } from 'lucide-react';
 import { getPublicTrackerUrl } from '../api/client';
+import { formatWhatsAppNumber } from '../data/emergencyDirectory';
 import type { LiveTripRecord } from '../types';
 
 interface ShareTripModalProps {
@@ -8,6 +9,7 @@ interface ShareTripModalProps {
   onClose: () => void;
   trip: LiveTripRecord | null;
   trustedPhone?: string;
+  countryCode?: string;
   onOpenTrackerPreview: (tripId: string) => void;
 }
 
@@ -16,6 +18,7 @@ export const ShareTripModal: React.FC<ShareTripModalProps> = ({
   onClose,
   trip,
   trustedPhone,
+  countryCode,
   onOpenTrackerPreview,
 }) => {
   const [copied, setCopied] = useState(false);
@@ -24,9 +27,9 @@ export const ShareTripModal: React.FC<ShareTripModalProps> = ({
 
   const trackUrl = getPublicTrackerUrl(trip.id);
   const shareText = `Track my live night walk on Saathi AI! Heading to ${trip.destination_name} (${trip.city_name}). Route Safety Score: ${trip.safety_score}/100. Live map: ${trackUrl}`;
-  const cleanPhone = (trustedPhone || '').replace(/\D/g, '');
+  const cleanPhone = formatWhatsAppNumber(trustedPhone, countryCode);
   const waHref = cleanPhone
-    ? `https://wa.me/${cleanPhone.length === 10 ? '91' + cleanPhone : cleanPhone}?text=${encodeURIComponent(shareText)}`
+    ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(shareText)}`
     : `https://wa.me/?text=${encodeURIComponent(shareText)}`;
 
   const handleCopy = async () => {
