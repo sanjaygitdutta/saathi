@@ -1,4 +1,4 @@
-const CACHE_NAME = 'saathi-pwa-v3';
+const CACHE_NAME = 'saathi-pwa-v4';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -7,6 +7,7 @@ const APP_SHELL = [
   '/icon-192.png',
   '/icon-512.png',
   '/privacy.html',
+  '/terms.html',
   '/welcome-hero.jpg',
 ];
 

@@ -6,7 +6,7 @@ from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from typing import Any, Iterator, Optional
 
-from .config import DB_PATH
+from .config import ALLOW_DEMO_SEED, DB_PATH, IS_PRODUCTION
 from .security import generate_secure_token, hash_secret, verify_secret
 from .seed_data import CURATED_SAFE_HAVENS, generate_seed_incidents, infer_city_id
 
@@ -124,6 +124,10 @@ def init_db() -> None:
             conn.execute("ALTER TABLE incidents ADD COLUMN resolved INTEGER NOT NULL DEFAULT 0")
         if "reporter_hash" not in inc_cols:
             conn.execute("ALTER TABLE incidents ADD COLUMN reporter_hash TEXT NOT NULL DEFAULT ''")
+        if "flag_count" not in inc_cols:
+            conn.execute("ALTER TABLE incidents ADD COLUMN flag_count INTEGER NOT NULL DEFAULT 0")
+        if "hidden" not in inc_cols:
+            conn.execute("ALTER TABLE incidents ADD COLUMN hidden INTEGER NOT NULL DEFAULT 0")
 
         ci_cols = [r["name"] for r in conn.execute("PRAGMA table_info(checkins)").fetchall()]
         if "owner_hash" not in ci_cols:
@@ -145,34 +149,46 @@ def init_db() -> None:
             CURATED_SAFE_HAVENS,
         )
 
-        # Seed incidents for any newly added global cities that have 0 rows yet
-        existing_cities = {
-            r["city_id"]
-            for r in conn.execute("SELECT DISTINCT city_id FROM incidents").fetchall()
-        }
-        seed_rows = [row for row in generate_seed_incidents() if row["city_id"] not in existing_cities]
-        if seed_rows:
-            conn.executemany(
+        # Legal & accuracy safeguard:
+        # - In production (ALLOW_DEMO_SEED=False), NEVER seed synthetic crime/harassment reports and hide any stale demo rows.
+        # - In local development/demo (ALLOW_DEMO_SEED=True), seed deterministic demo clusters for testing.
+        if ALLOW_DEMO_SEED:
+            existing_cities = {
+                r["city_id"]
+                for r in conn.execute("SELECT DISTINCT city_id FROM incidents").fetchall()
+            }
+            seed_rows = [row for row in generate_seed_incidents() if row["city_id"] not in existing_cities]
+            if seed_rows:
+                conn.executemany(
+                    """
+                    INSERT INTO incidents (
+                        city_id, lat, lng, category, severity, time_of_day,
+                        description, source, reported_at, verified, is_positive,
+                        confirmations, resolve_votes, resolved, reporter_hash, flag_count, hidden
+                    )
+                    VALUES (
+                        :city_id, :lat, :lng, :category, :severity, :time_of_day,
+                        :description, :source, :reported_at, :verified, :is_positive,
+                        0, 0, 0, '', 0, 0
+                    )
+                    """,
+                    seed_rows,
+                )
+        elif IS_PRODUCTION:
+            # Ensure no synthetic demo reports leak into production if a dev DB is reused
+            conn.execute(
                 """
-                INSERT INTO incidents (
-                    city_id, lat, lng, category, severity, time_of_day,
-                    description, source, reported_at, verified, is_positive,
-                    confirmations, resolve_votes, resolved, reporter_hash
-                )
-                VALUES (
-                    :city_id, :lat, :lng, :category, :severity, :time_of_day,
-                    :description, :source, :reported_at, :verified, :is_positive,
-                    0, 0, 0, ''
-                )
-                """,
-                seed_rows,
+                UPDATE incidents
+                SET hidden = 1
+                WHERE source NOT IN ('Anonymous Community Report')
+                """
             )
 
 
 def get_city_counts() -> tuple[dict[str, int], dict[str, int]]:
     with get_connection() as conn:
         inc_rows = conn.execute(
-            "SELECT city_id, COUNT(*) AS cnt FROM incidents WHERE is_positive = 0 AND COALESCE(resolved, 0) = 0 GROUP BY city_id"
+            "SELECT city_id, COUNT(*) AS cnt FROM incidents WHERE is_positive = 0 AND COALESCE(resolved, 0) = 0 AND COALESCE(hidden, 0) = 0 GROUP BY city_id"
         ).fetchall()
         haven_rows = conn.execute(
             "SELECT city_id, COUNT(*) AS cnt FROM safe_havens GROUP BY city_id"
@@ -196,6 +212,7 @@ def query_incidents_in_bbox(
         SELECT * FROM incidents
         WHERE lat BETWEEN ? AND ?
           AND lng BETWEEN ? AND ?
+          AND COALESCE(hidden, 0) = 0
     """
     if not include_positive:
         sql += " AND is_positive = 0"
@@ -212,12 +229,12 @@ def query_incidents_by_city(city_id: Optional[str] = None, limit: int = 350) -> 
     with get_connection() as conn:
         if city_id and city_id != "all":
             rows = conn.execute(
-                "SELECT * FROM incidents WHERE city_id = ? ORDER BY COALESCE(resolved, 0) ASC, reported_at DESC LIMIT ?",
+                "SELECT * FROM incidents WHERE city_id = ? AND COALESCE(hidden, 0) = 0 ORDER BY COALESCE(resolved, 0) ASC, reported_at DESC LIMIT ?",
                 (city_id, limit),
             ).fetchall()
         else:
             rows = conn.execute(
-                "SELECT * FROM incidents ORDER BY COALESCE(resolved, 0) ASC, reported_at DESC LIMIT ?",
+                "SELECT * FROM incidents WHERE COALESCE(hidden, 0) = 0 ORDER BY COALESCE(resolved, 0) ASC, reported_at DESC LIMIT ?",
                 (limit,),
             ).fetchall()
     return [_row_to_incident(r) for r in rows]
@@ -298,6 +315,39 @@ def confirm_incident(incident_id: int, voter_hash: str) -> Optional[dict[str, An
     return _row_to_incident(row) if row else None
 
 
+def flag_incident(incident_id: int, voter_hash: str) -> Optional[dict[str, Any]]:
+    """
+    Abuse / defamation moderation flag (deduplicated per device).
+    Once a report receives >= 2 independent abuse flags, it is automatically hidden pending review.
+    """
+    now = datetime.now(timezone.utc).isoformat()
+    with get_connection() as conn:
+        existing = conn.execute("SELECT * FROM incidents WHERE id = ?", (incident_id,)).fetchone()
+        if not existing:
+            return None
+
+        cur = conn.execute(
+            "INSERT OR IGNORE INTO incident_votes (incident_id, voter_hash, vote_type, created_at) VALUES (?, ?, 'flag', ?)",
+            (incident_id, voter_hash, now),
+        )
+        new_flags = int(existing["flag_count"] or 0) + (1 if cur.rowcount > 0 else 0)
+        should_hide = 1 if new_flags >= 2 else int(existing["hidden"] or 0)
+        conn.execute(
+            "UPDATE incidents SET flag_count = ?, hidden = ? WHERE id = ?",
+            (new_flags, should_hide, incident_id),
+        )
+    return {
+        "id": incident_id,
+        "flag_count": new_flags,
+        "hidden": bool(should_hide),
+        "message": (
+            "Report automatically hidden for moderation review."
+            if should_hide
+            else "Abuse flag recorded. Thank you for keeping community reports accurate."
+        ),
+    }
+
+
 def resolve_incident(incident_id: int, voter_hash: str, resolved: bool = True) -> Optional[dict[str, Any]]:
     """
     Anti-poisoning resolve guard:
@@ -332,6 +382,39 @@ def resolve_incident(incident_id: int, voter_hash: str, resolved: bool = True) -
 
         row = conn.execute("SELECT * FROM incidents WHERE id = ?", (incident_id,)).fetchone()
     return _row_to_incident(row) if row else None
+
+
+def flag_incident(incident_id: int, voter_hash: str) -> Optional[dict[str, Any]]:
+    """
+    Abuse / defamation moderation flag (deduplicated per device).
+    Once a report receives >= 2 independent abuse flags, it is automatically hidden pending review.
+    """
+    now = datetime.now(timezone.utc).isoformat()
+    with get_connection() as conn:
+        existing = conn.execute("SELECT * FROM incidents WHERE id = ?", (incident_id,)).fetchone()
+        if not existing:
+            return None
+
+        cur = conn.execute(
+            "INSERT OR IGNORE INTO incident_votes (incident_id, voter_hash, vote_type, created_at) VALUES (?, ?, 'flag', ?)",
+            (incident_id, voter_hash, now),
+        )
+        new_flags = int(existing["flag_count"] or 0) + (1 if cur.rowcount > 0 else 0)
+        should_hide = 1 if new_flags >= 2 else int(existing["hidden"] or 0)
+        conn.execute(
+            "UPDATE incidents SET flag_count = ?, hidden = ? WHERE id = ?",
+            (new_flags, should_hide, incident_id),
+        )
+    return {
+        "id": incident_id,
+        "flag_count": new_flags,
+        "hidden": bool(should_hide),
+        "message": (
+            "Report automatically hidden for moderation review."
+            if should_hide
+            else "Abuse flag recorded. Thank you for keeping community reports accurate."
+        ),
+    }
 
 
 def query_havens_in_bbox(

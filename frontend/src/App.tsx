@@ -681,6 +681,18 @@ export function App() {
     }
   };
 
+  const handleFlagIncident = async (incidentId: number) => {
+    try {
+      const res = await saathiApi.flagIncident(incidentId);
+      if (res.hidden) {
+        setIncidents((prev) => prev.filter((inc) => inc.id !== incidentId));
+      }
+      showToast(res.message);
+    } catch {
+      showToast('Could not submit moderation flag right now.');
+    }
+  };
+
   const handleStartWalk = () => {
     setScreen('map');
     setWalking(true);
@@ -998,6 +1010,7 @@ export function App() {
             }}
             onConfirmIncident={handleConfirmIncident}
             onResolveIncident={handleResolveIncident}
+            onFlagIncident={handleFlagIncident}
             onFocusPoint={(pt) => setFocusPoint({ ...pt })}
           />
 

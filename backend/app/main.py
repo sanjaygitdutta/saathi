@@ -9,12 +9,13 @@ from fastapi.responses import HTMLResponse
 
 from .companion import generate_companion_reply
 from .config import CORS_ORIGINS, GEMINI_API_KEY, IS_PRODUCTION
-from .hosted_pages import PRIVACY_HTML, render_live_tracker_html
+from .hosted_pages import PRIVACY_HTML, TERMS_HTML, render_live_tracker_html
 from .database import (
     confirm_incident,
     create_checkin,
     create_live_trip,
     extend_checkin,
+    flag_incident,
     get_city_counts,
     get_live_trip,
     init_db,
@@ -52,6 +53,7 @@ from .security import (
     SecurityHeadersMiddleware,
     get_voter_hash,
     require_device_token,
+    validate_community_report_text,
 )
 from .seed_data import CITIES
 
@@ -65,7 +67,7 @@ async def lifespan(_: FastAPI):
 app = FastAPI(
     title="Saathi AI — Worldwide Women's Night Safety Navigation API",
     description="Global safety-aware pedestrian routing, live OpenStreetMap lighting intelligence, risk heatmaps, 24x7 verified safe havens, live family trip tracking, community reporting, smart check-ins, and 5-language AI safety companion.",
-    version="2.0.0",
+    version="2.1.0",
     docs_url=None if IS_PRODUCTION else "/docs",
     redoc_url=None if IS_PRODUCTION else "/redoc",
     openapi_url=None if IS_PRODUCTION else "/openapi.json",
@@ -90,7 +92,8 @@ def health_check():
     return {
         "status": "ok",
         "app": "Saathi AI",
-        "version": "2.0.0",
+        "version": "2.1.0",
+        "publisher": "QuantumRho",
         "coverage": "worldwide",
         "cities_supported": len(CITIES),
         "total_incidents": sum(inc_counts.values()),
@@ -159,13 +162,14 @@ def list_incidents(
 
 @app.post("/api/incidents", response_model=IncidentRecord, status_code=201)
 def report_incident(payload: IncidentCreateRequest, request: Request):
+    clean_desc = validate_community_report_text(payload.description)
     rec = insert_incident(
         lat=payload.lat,
         lng=payload.lng,
         category=payload.category,
         severity=payload.severity,
         time_of_day=payload.time_of_day,
-        description=payload.description,
+        description=clean_desc,
         city_id=payload.city_id,
         reporter_hash=get_voter_hash(request),
     )
@@ -186,6 +190,14 @@ def mark_incident_resolved(incident_id: int, request: Request, resolved: bool = 
     if not rec:
         raise HTTPException(status_code=404, detail="Incident not found")
     return IncidentRecord(**rec)
+
+
+@app.post("/api/incidents/{incident_id}/flag")
+def flag_abusive_incident(incident_id: int, request: Request):
+    res = flag_incident(incident_id, voter_hash=get_voter_hash(request))
+    if not res:
+        raise HTTPException(status_code=404, detail="Incident not found")
+    return res
 
 
 @app.get("/api/safe-havens", response_model=list[SafeHaven])
@@ -313,6 +325,12 @@ def fetch_live_trip(trip_id: str):
 def hosted_privacy_policy():
     """Standalone HTTPS Privacy Policy URL for Google Play Console (no separate web app required)."""
     return HTMLResponse(content=PRIVACY_HTML)
+
+
+@app.get("/terms", response_class=HTMLResponse, include_in_schema=False)
+def hosted_terms_of_service():
+    """Standalone HTTPS Terms of Service, Safety Disclaimer & Open-Source Attribution page."""
+    return HTMLResponse(content=TERMS_HTML)
 
 
 @app.get("/track/{trip_id}", response_class=HTMLResponse, include_in_schema=False)

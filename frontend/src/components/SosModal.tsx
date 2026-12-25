@@ -323,6 +323,10 @@ export const SosModal: React.FC<SosModalProps> = ({
               </div>
             )}
           </form>
+
+          <p className="text-[10px] text-slate-400 text-center leading-relaxed px-2">
+            Direct-dial shortcuts to public emergency services only. Saathi AI (QuantumRho) does not operate emergency dispatch and relies on your phone&apos;s cellular/network signal.
+          </p>
         </div>
       </div>
     </div>

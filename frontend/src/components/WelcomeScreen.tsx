@@ -16,6 +16,7 @@ import {
   Users,
   Volume2,
 } from 'lucide-react';
+import { getPrivacyPolicyUrl, getTermsOfServiceUrl } from '../api/client';
 import type { CityInfo, UserProfile, VoiceLang } from '../types';
 
 interface WelcomeScreenProps {
@@ -49,8 +50,15 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
   const [trustedPhone, setTrustedPhone] = useState(initialProfile.trustedPhone || '');
   const [secondaryName, setSecondaryName] = useState(initialProfile.secondaryName || '');
   const [secondaryPhone, setSecondaryPhone] = useState(initialProfile.secondaryPhone || '');
+  const [acceptedTerms, setAcceptedTerms] = useState<boolean>(Boolean(initialProfile.termsAcceptedAt));
+  const [termsError, setTermsError] = useState<boolean>(false);
 
   const finish = () => {
+    if (!acceptedTerms) {
+      setTermsError(true);
+      return;
+    }
+    setTermsError(false);
     onComplete({
       ...initialProfile,
       name: name.trim() || 'Friend',
@@ -61,6 +69,8 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
       trustedPhone: trustedPhone.trim(),
       secondaryName: secondaryName.trim(),
       secondaryPhone: secondaryPhone.trim(),
+      termsAcceptedAt: initialProfile.termsAcceptedAt || new Date().toISOString(),
+      termsVersion: '2026-12',
       onboarded: true,
     });
   };
@@ -427,6 +437,64 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
                   </div>
                 </div>
               </div>
+            </div>
+          )}
+
+          {/* Legal Consent & Safety Disclaimer Bar (Required before entering app) */}
+          {(step === 0 || step === 3 || termsError) && (
+            <div
+              className={`px-6 sm:px-8 py-3 border-t transition ${
+                termsError
+                  ? 'bg-rose-950/55 border-rose-400/50'
+                  : 'bg-[#0F0A1E]/95 border-white/10'
+              }`}
+            >
+              <label className="flex items-start gap-2.5 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={acceptedTerms}
+                  onChange={(e) => {
+                    setAcceptedTerms(e.target.checked);
+                    if (e.target.checked) setTermsError(false);
+                  }}
+                  className="mt-0.5 h-4 w-4 rounded accent-teal-400 shrink-0 cursor-pointer"
+                />
+                <span className="text-[11px] leading-snug text-purple-100/80">
+                  I understand Saathi AI (by{' '}
+                  <a
+                    href="https://www.quantumrho.com"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-teal-300 underline"
+                  >
+                    QuantumRho
+                  </a>
+                  ) provides automated estimates only—not a safety guarantee or emergency dispatch—confirm I am 13+ (or have parental consent), and agree to the{' '}
+                  <a
+                    href={getTermsOfServiceUrl()}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-pink-300 underline font-semibold"
+                  >
+                    Terms &amp; Disclaimer
+                  </a>{' '}
+                  and{' '}
+                  <a
+                    href={getPrivacyPolicyUrl()}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-pink-300 underline font-semibold"
+                  >
+                    Privacy Policy
+                  </a>
+                  .
+                </span>
+              </label>
+              {termsError && (
+                <div className="mt-1.5 text-[11px] font-bold text-rose-300">
+                  Please check the box above to acknowledge the Safety Disclaimer &amp; Terms before continuing.
+                </div>
+              )}
             </div>
           )}
 

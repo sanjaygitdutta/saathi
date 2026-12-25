@@ -31,7 +31,13 @@ import {
   TrainFront,
   X,
 } from 'lucide-react';
-import { getPrivacyPolicyUrl, getShareInviteUrl, saathiApi, sanitizeTel } from '../api/client';
+import {
+  getPrivacyPolicyUrl,
+  getShareInviteUrl,
+  getTermsOfServiceUrl,
+  saathiApi,
+  sanitizeTel,
+} from '../api/client';
 import type {
   CheckInRecord,
   CityInfo,
@@ -164,6 +170,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
   const [tipIdx, setTipIdx] = useState(0);
   const [showPrivacy, setShowPrivacy] = useState(false);
+  const [legalTab, setLegalTab] = useState<'privacy' | 'terms' | 'licenses'>('privacy');
   const [inviteCopied, setInviteCopied] = useState(false);
 
   const handleInviteFriend = async () => {
@@ -916,19 +923,22 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </button>
             <button
               type="button"
-              onClick={() => setShowPrivacy(true)}
+              onClick={() => {
+                setLegalTab('privacy');
+                setShowPrivacy(true);
+              }}
               className="flex items-center gap-1.5 rounded-2xl bg-white/8 hover:bg-white/14 border border-white/12 text-purple-100 font-semibold text-xs px-3.5 py-2.5 transition cursor-pointer"
             >
-              <Lock className="h-3.5 w-3.5 text-teal-300" /> Privacy &amp; Policy
+              <Lock className="h-3.5 w-3.5 text-teal-300" /> Legal &amp; Privacy
             </button>
           </div>
         </section>
       </div>
 
-      {/* Privacy & Data Safety Promise Modal (Play Store Policy Transparency) */}
+      {/* 3-Tab Legal, Terms, Safety Disclaimer & Open-Source Attribution Modal (QuantumRho) */}
       {showPrivacy && (
         <div className="fixed inset-0 z-[960] flex items-center justify-center bg-black/75 backdrop-blur-md p-4">
-          <div className="w-full max-w-md rounded-3xl bg-[#120D22] border border-teal-400/30 p-5 shadow-2xl space-y-4">
+          <div className="w-full max-w-md rounded-3xl bg-[#120D22] border border-teal-400/30 p-5 shadow-2xl space-y-4 max-h-[88vh] flex flex-col">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <div className="h-9 w-9 rounded-xl bg-teal-500/15 border border-teal-400/35 flex items-center justify-center text-teal-300">
@@ -936,9 +946,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 </div>
                 <div>
                   <h3 className="font-display text-sm font-extrabold text-white">
-                    Saathi AI Privacy &amp; Safety Promise
+                    Saathi AI Legal &amp; Privacy Center
                   </h3>
-                  <div className="text-[11px] text-teal-300">Zero ads · No data selling · Device-first</div>
+                  <div className="text-[11px] text-teal-300">
+                    Published by QuantumRho · quantumrho.com
+                  </div>
                 </div>
               </div>
               <button
@@ -950,36 +962,115 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </button>
             </div>
 
-            <div className="space-y-2.5 text-xs text-purple-100/80 leading-relaxed">
-              <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-3">
-                <strong className="text-white block mb-0.5">1. On-Device Profile &amp; Contacts</strong>
-                Your name, saved places, and Safety Circle numbers stay locally on your phone — never sold or shared with advertisers.
-              </div>
-              <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-3">
-                <strong className="text-white block mb-0.5">2. Location Used Only When Active</strong>
-                GPS is used solely when you plan a safe route, walk with Saathi AI, or share an encrypted live trip link (which auto-expires after 2 hours).
-              </div>
-              <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-3">
-                <strong className="text-white block mb-0.5">3. Global Emergency Notice (GDPR / CCPA / DPDP)</strong>
-                In immediate danger, always dial your local emergency service (<strong>911</strong> US/CA, <strong>999</strong> UK/UAE/SG, <strong>000</strong> AU, <strong>110</strong> JP, or <strong>112</strong> EU/India/Global). Saathi AI is a personal safety aid and does not replace official emergency dispatch.
-              </div>
+            <div className="grid grid-cols-3 gap-1 rounded-2xl bg-[#090713] p-1 border border-white/10">
+              {(
+                [
+                  { id: 'privacy', label: 'Privacy' },
+                  { id: 'terms', label: 'Terms & Notice' },
+                  { id: 'licenses', label: 'Open Source' },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setLegalTab(tab.id)}
+                  className={`rounded-xl py-1.5 text-[11px] font-bold transition cursor-pointer ${
+                    legalTab === tab.id
+                      ? 'bg-teal-400/20 text-teal-200 border border-teal-400/40'
+                      : 'text-purple-200/65 hover:text-white'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
             </div>
 
-            <div className="flex items-center justify-between gap-2 pt-1">
-              <a
-                href={getPrivacyPolicyUrl()}
-                target="_blank"
-                rel="noreferrer"
-                className="text-xs font-bold text-teal-300 hover:text-teal-200 underline"
-              >
-                Read Full Privacy Policy ↗
-              </a>
+            <div className="flex-1 overflow-y-auto saathi-scroll space-y-2.5 text-xs text-purple-100/80 leading-relaxed pr-0.5">
+              {legalTab === 'privacy' && (
+                <>
+                  <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-3">
+                    <strong className="text-white block mb-0.5">1. On-Device Profile &amp; Contacts</strong>
+                    Your name, saved places, and Safety Circle numbers stay locally on your phone—zero ads, zero ad-tracking SDKs, no data selling.
+                  </div>
+                  <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-3">
+                    <strong className="text-white block mb-0.5">2. Foreground Location Only</strong>
+                    GPS is used solely when you plan a route or start an encrypted 192-bit live walk link (auto-expires automatically). Never tracked in background.
+                  </div>
+                  <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-3">
+                    <strong className="text-white block mb-0.5">3. Global Privacy &amp; Grievance Contact</strong>
+                    Aligned with GDPR (EU/UK), CCPA (USA), and India DPDP Act 2023. Intended for ages 13+ (with parental consent where required). Privacy or takedown requests:{' '}
+                    <a href="mailto:contact@quantumrho.com" className="text-pink-300 underline">
+                      contact@quantumrho.com
+                    </a>
+                    .
+                  </div>
+                </>
+              )}
+
+              {legalTab === 'terms' && (
+                <>
+                  <div className="rounded-2xl bg-rose-950/45 border border-rose-400/35 p-3">
+                    <strong className="text-rose-200 block mb-0.5">Automated Estimates Only — Not a Safety Guarantee</strong>
+                    Route safety scores, street-lighting indicators, Safe Haven pins, and AI responses are automated informational estimates from public map and community data. You remain responsible for judging real-world street conditions.
+                  </div>
+                  <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-3">
+                    <strong className="text-white block mb-0.5">Not an Emergency Dispatch Service</strong>
+                    Saathi AI (QuantumRho) is not affiliated with any police or government agency. In emergencies, dial your local emergency service directly (<strong>911</strong> US/CA, <strong>999</strong> UK/UAE/SG, <strong>000</strong> AU, <strong>110</strong> JP, or <strong>112</strong> EU/India/Global).
+                  </div>
+                  <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-3">
+                    <strong className="text-white block mb-0.5">As-Is &amp; Limitation of Liability</strong>
+                    Provided &ldquo;AS IS&rdquo; without warranty. To the fullest extent permitted by law, QuantumRho (a unit of Gita Enterprise) disclaims liability for third-party acts, network outages, or third-party map inaccuracies.
+                  </div>
+                </>
+              )}
+
+              {legalTab === 'licenses' && (
+                <>
+                  <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-3">
+                    <strong className="text-white block mb-0.5">Map &amp; Routing Data (ODbL)</strong>
+                    Map tiles, street-lighting tags, and pedestrian road graphs: <strong>&copy; OpenStreetMap contributors</strong> (Open Database License).
+                  </div>
+                  <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-3">
+                    <strong className="text-white block mb-0.5">Permissive Open-Source Software</strong>
+                    Built with React (MIT), Leaflet (BSD-2-Clause), Capacitor (MIT), Tailwind CSS (MIT), Lucide Icons (ISC), and FastAPI (MIT).
+                  </div>
+                  <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-3">
+                    <strong className="text-white block mb-0.5">Publisher Information</strong>
+                    QuantumRho (a unit of Gita Enterprise) ·{' '}
+                    <a href="https://www.quantumrho.com" target="_blank" rel="noreferrer" className="text-teal-300 underline">
+                      www.quantumrho.com
+                    </a>{' '}
+                    · contact@quantumrho.com
+                  </div>
+                </>
+              )}
+            </div>
+
+            <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/10">
+              <div className="flex items-center gap-3 text-xs font-bold">
+                <a
+                  href={getPrivacyPolicyUrl()}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-teal-300 hover:text-teal-200 underline"
+                >
+                  Full Privacy ↗
+                </a>
+                <a
+                  href={getTermsOfServiceUrl()}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-pink-300 hover:text-pink-200 underline"
+                >
+                  Full Terms ↗
+                </a>
+              </div>
               <button
                 type="button"
                 onClick={() => setShowPrivacy(false)}
                 className="rounded-xl bg-teal-400 hover:bg-teal-300 text-slate-950 font-extrabold text-xs px-4 py-2 cursor-pointer"
               >
-                Got It
+                Close
               </button>
             </div>
           </div>

@@ -64,6 +64,35 @@ def sanitize_prompt_text(value: Optional[str], max_len: int = 160) -> str:
     return cleaned[:max_len]
 
 
+_PHONE_LIKE_RE = re.compile(r"(?:\+?\d[\d\s\-().]{6,}\d)")
+_EMAIL_LIKE_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+_URL_LIKE_RE = re.compile(r"(?:https?://|www\.|\b[a-z0-9-]+\.(?:com|in|org|net|co|io)\b)", re.I)
+
+
+def validate_community_report_text(description: str) -> str:
+    """
+    Intermediary safe-harbor & anti-doxxing filter for anonymous community reports.
+    Blocks phone numbers, emails, and external URLs so reports stay focused on street conditions only.
+    """
+    cleaned = re.sub(r"[\r\n\t\x00-\x1f\x7f]+", " ", description).strip()
+    if len(cleaned) < 4:
+        raise HTTPException(
+            status_code=400,
+            detail="Please describe the street lighting or road condition (at least 4 characters).",
+        )
+    if _PHONE_LIKE_RE.search(cleaned):
+        raise HTTPException(
+            status_code=400,
+            detail="For privacy and legal safety, phone numbers are not allowed in public street reports.",
+        )
+    if _EMAIL_LIKE_RE.search(cleaned) or _URL_LIKE_RE.search(cleaned):
+        raise HTTPException(
+            status_code=400,
+            detail="For privacy and anti-spam safety, email addresses and web links are not allowed in public reports.",
+        )
+    return cleaned[:320]
+
+
 def get_client_ip(request: Request) -> str:
     forwarded = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
     if forwarded:

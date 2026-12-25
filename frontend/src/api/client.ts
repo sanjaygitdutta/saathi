@@ -62,6 +62,15 @@ export function getPrivacyPolicyUrl(): string {
   return '/privacy.html';
 }
 
+/** Resolve the Terms of Service & Safety Disclaimer URL. */
+export function getTermsOfServiceUrl(): string {
+  const apiOrigin = getApiPublicOrigin();
+  if (apiOrigin && isNativeApp()) {
+    return `${apiOrigin}/terms`;
+  }
+  return '/terms.html';
+}
+
 /** Resolve the app install invite link (always shares Google Play Store URL inside native Android app). */
 export function getShareInviteUrl(): string {
   if (isNativeApp() || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
@@ -186,6 +195,12 @@ export const saathiApi = {
     apiFetch<IncidentRecord>(`/incidents/${incidentId}/resolve?resolved=${resolved}`, {
       method: 'POST',
     }),
+
+  flagIncident: (incidentId: number) =>
+    apiFetch<{ id: number; flag_count: number; hidden: boolean; message: string }>(
+      `/incidents/${incidentId}/flag`,
+      { method: 'POST' }
+    ),
 
   getSafeHavens: (cityId?: string, near?: LatLng) => {
     const params = new URLSearchParams();

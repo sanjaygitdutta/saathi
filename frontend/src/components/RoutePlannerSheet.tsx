@@ -110,6 +110,7 @@ interface RoutePlannerSheetProps {
   onOpenReport: () => void;
   onConfirmIncident: (incidentId: number) => Promise<void>;
   onResolveIncident: (incidentId: number, resolved: boolean) => Promise<void>;
+  onFlagIncident: (incidentId: number) => Promise<void>;
   onFocusPoint: (pos: LatLng) => void;
 }
 
@@ -195,6 +196,7 @@ export const RoutePlannerSheet: React.FC<RoutePlannerSheetProps> = ({
   onOpenReport,
   onConfirmIncident,
   onResolveIncident,
+  onFlagIncident,
   onFocusPoint,
 }) => {
   const [collapsed, setCollapsed] = useState(false);
@@ -794,11 +796,12 @@ export const RoutePlannerSheet: React.FC<RoutePlannerSheetProps> = ({
 
           {activeTab === 'community' && (
             <CommunityTab
-              cityName={city?.name ?? 'India'}
+              cityName={city?.name ?? 'Your Area'}
               incidents={incidents}
               onOpenReport={onOpenReport}
               onConfirmIncident={onConfirmIncident}
               onResolveIncident={onResolveIncident}
+              onFlagIncident={onFlagIncident}
               onFocusPoint={onFocusPoint}
             />
           )}

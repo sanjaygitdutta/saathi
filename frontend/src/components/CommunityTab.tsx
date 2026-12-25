@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
+  Flag,
   MapPin,
   PlusCircle,
   ShieldCheck,
@@ -15,6 +16,7 @@ interface CommunityTabProps {
   onOpenReport: () => void;
   onConfirmIncident: (incidentId: number) => Promise<void>;
   onResolveIncident: (incidentId: number, resolved: boolean) => Promise<void>;
+  onFlagIncident: (incidentId: number) => Promise<void>;
   onFocusPoint: (pos: LatLng) => void;
 }
 
@@ -45,10 +47,12 @@ export const CommunityTab: React.FC<CommunityTabProps> = ({
   onOpenReport,
   onConfirmIncident,
   onResolveIncident,
+  onFlagIncident,
   onFocusPoint,
 }) => {
   const [filter, setFilter] = useState<string>('all');
   const [confirmedIds, setConfirmedIds] = useState<Set<number>>(new Set());
+  const [flaggedIds, setFlaggedIds] = useState<Set<number>>(new Set());
   const [busyId, setBusyId] = useState<number | null>(null);
 
   const filtered = useMemo(() => {
@@ -194,11 +198,32 @@ export const CommunityTab: React.FC<CommunityTabProps> = ({
                     {alreadyConfirmed ? 'Confirmed' : 'Active'}
                     {inc.confirmations > 0 && <span>({inc.confirmations})</span>}
                   </button>
+                  <button
+                    type="button"
+                    title="Flag abusive, inaccurate, or inappropriate report"
+                    disabled={flaggedIds.has(inc.id)}
+                    onClick={async (e) => {
+                      e.stopPropagation();
+                      if (flaggedIds.has(inc.id)) return;
+                      setFlaggedIds((prev) => new Set(prev).add(inc.id));
+                      await onFlagIncident(inc.id);
+                    }}
+                    className={`flex items-center gap-1 rounded-lg px-1.5 py-1 font-semibold transition cursor-pointer ${
+                      flaggedIds.has(inc.id)
+                        ? 'bg-rose-500/20 text-rose-300'
+                        : 'bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-200'
+                    }`}
+                  >
+                    <Flag className="h-3 w-3" />
+                  </button>
                 </div>
               </div>
             </div>
           );
         })}
+        <p className="text-[10px] text-slate-500 text-center pt-1">
+          Reports reflect anonymous community observations, not verified official records. Flag abuse above or email contact@quantumrho.com for takedowns.
+        </p>
       </div>
     </div>
   );

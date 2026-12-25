@@ -27,6 +27,8 @@ export interface UserProfile {
   secondaryPhone?: string;
   avatarTone?: 'rose' | 'teal' | 'violet' | 'amber';
   savedPlaces?: SavedPlace[];
+  termsAcceptedAt?: string;
+  termsVersion?: string;
   onboarded: boolean;
 }
 

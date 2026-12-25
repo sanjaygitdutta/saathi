@@ -9,6 +9,9 @@ load_dotenv(BASE_DIR / ".env")
 
 SAATHI_ENV = os.getenv("SAATHI_ENV", "development").strip().lower()
 IS_PRODUCTION = SAATHI_ENV == "production"
+# Safety & legal guard: synthetic demo risk clusters are NEVER seeded in production unless explicitly enabled
+_demo_seed_env = os.getenv("SAATHI_ALLOW_DEMO_SEED", "").strip().lower()
+ALLOW_DEMO_SEED = (_demo_seed_env in ("1", "true", "yes")) if _demo_seed_env else (not IS_PRODUCTION)
 
 DB_PATH = Path(os.getenv("SAATHI_DB_PATH", str(BASE_DIR / "data" / "saathi.db")))
 if not DB_PATH.is_absolute():

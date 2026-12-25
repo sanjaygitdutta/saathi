@@ -168,9 +168,12 @@ export const ReportIncidentModal: React.FC<ReportIncidentModalProps> = ({
               rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="e.g. Streetlights out along the park corner after 9 PM, prefer the main market road instead."
+              placeholder="Describe street lighting or road conditions only (e.g. Streetlights out along park corner after 9 PM)."
               className="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-teal-400"
             />
+            <p className="text-[10px] text-slate-400 leading-snug">
+              Keep reports factual about street conditions only. Do not include personal names, phone numbers, emails, web links, or accusations against individuals/businesses.
+            </p>
           </div>
 
           {error && <div className="text-xs text-rose-300">{error}</div>}
